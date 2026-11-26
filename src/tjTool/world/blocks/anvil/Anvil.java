@@ -114,6 +114,7 @@ public class Anvil extends TjBlock {
 
         @Override
         public void buildConfiguration(Table table) {
+            super.buildConfiguration(table);
             table.background(Tex.paneLeft).table(t -> {
                 for (var v : content.planets()) {
                     var button = new ImageButton(Icon.icons.get(v.icon, Icon.commandRally), Styles.clearNoneTogglei);

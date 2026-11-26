@@ -103,6 +103,11 @@ public abstract class TjBlock extends Block implements Bundle {
         }
 
         @Override
+        public void buildConfiguration(Table table) {
+            table.reset();
+        }
+
+        @Override
         public boolean onConfigureBuildTapped(Building other) {
             if (!deselectOnDoubleTap) return super.onConfigureBuildTapped(other);
             if (this == other) deselect();

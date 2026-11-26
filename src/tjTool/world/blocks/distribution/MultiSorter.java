@@ -113,16 +113,16 @@ public class MultiSorter extends TjBlock {
         @Override
         public void draw() {
             Draw.rect(enabled ? region : invertRegion, x, y);
-            if (sortItem != null) {
-                Draw.color(sortItem.color);
+            let(sortItem, it -> {
+                Draw.color(it.color);
                 Draw.rect(configRegion, x, y);
                 Draw.color();
                 if (TjSettings.arcChoiceUiIcon.getBool()) {
                     Draw.scl(0.5f);
-                    Draw.rect(sortItem.uiIcon, x, y);
+                    Draw.rect(it.uiIcon, x, y);
                     Draw.reset();
                 }
-            }
+            });
         }
 
         @Override
@@ -168,6 +168,7 @@ public class MultiSorter extends TjBlock {
 
         @Override
         public void buildConfiguration(Table table) {
+            super.buildConfiguration(table);
             leftList(table, t -> t.button(Icon.wrench, Styles.clearNonei, () -> configure(serialize(sortItem, !enabled))).tooltip("@table.toggle", true).size(uiSize));
             ItemSelection.buildTable(block, table, content.items(), () -> sortItem, item -> configure(serialize(item, enabled)), selectionRows, selectionColumns);
         }

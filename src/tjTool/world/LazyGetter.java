@@ -1,7 +1,7 @@
 package tjTool.world;
 
 import arc.Core;
-import arc.func.Cons;
+import arc.func.*;
 import arc.graphics.Color;
 import arc.scene.Element;
 import arc.util.Strings;
@@ -53,6 +53,10 @@ public final class LazyGetter {
     public static <T> T apply(T any, Cons<T> it) {
         it.get(any);
         return any;
+    }
+
+    public static <T> void let(T any, Cons<T> it) {
+        if (any != null) it.get(any);
     }
 
     public static void clearScrollFocus(Element element) {

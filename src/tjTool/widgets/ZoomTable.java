@@ -126,10 +126,12 @@ public class ZoomTable<T extends ZoomTable.Entry> extends Table {
                 ), it -> it.touchable = Touchable.disabled)
         ).growX().tooltip(entry.tooltip(), true);
         var value = entry.getValue();
-        if (value instanceof Boolean o) addValue(content, o, validColor(o));
-        else if (value instanceof Integer o) addValue(content, o, Color.purple);
-        else if (value instanceof Float o) addValue(content, o, Color.pink);
-        else content.add();
+        switch (value) {
+            case Boolean o -> addValue(content, o, validColor(o));
+            case Integer o -> addValue(content, o, Color.purple);
+            case Float o -> addValue(content, o, Color.pink);
+            case null, default -> content.add();
+        }
         if (!readonly) content.button(Icon.cancel, Styles.clearNonei, () -> ui.showConfirm(entry.searchName, "@settings.clear.confirm", () -> {
             if (!hasSeq()) return;
             entry.onRemoved(this);

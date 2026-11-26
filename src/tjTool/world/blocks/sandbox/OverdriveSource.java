@@ -173,11 +173,12 @@ public class OverdriveSource extends SandboxBlock {
             if ((charge += smoothEfficiency * Time.delta) < reload) return;
             charge = 0;
             if (overdriveConfig.range > 0 && overdriveConfig.speed > 1) indexer.eachBlock(this, overdriveConfig.range, OverdriveSource.this::selectBy,
-                    other -> other.applyBoost(overdriveConfig.speed, reload + 1f));
+                    other -> other.applyBoost(overdriveConfig.speed, reload + 1));
         }
 
         @Override
         public void buildConfiguration(Table table) {
+            super.buildConfiguration(table);
             table.background(Tex.paneLeft);
             Seq<OverdriveConfig> configs = new Seq<>(3);
             content.blocks().select(OverdriveProjector.class::isInstance).<OverdriveProjector>as().each(block -> {

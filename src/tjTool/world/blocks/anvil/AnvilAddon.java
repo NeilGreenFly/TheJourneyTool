@@ -88,6 +88,7 @@ public abstract class AnvilAddon extends TjBlock {
 
         @Override
         public void buildConfiguration(Table table) {
+            super.buildConfiguration(table);
             table.background(frame).table(t -> {
                 t.add("Stay tuned").row();
                 t.add("敬请期待").row();

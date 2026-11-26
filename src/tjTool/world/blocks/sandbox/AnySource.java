@@ -246,6 +246,7 @@ public class AnySource extends BaseSource {
 
         @Override
         public void buildConfiguration(Table table) {
+            super.buildConfiguration(table);
             if (!error) {
                 table.table(Tex.pane, frame -> layout.build(block, frame, false));
                 return;

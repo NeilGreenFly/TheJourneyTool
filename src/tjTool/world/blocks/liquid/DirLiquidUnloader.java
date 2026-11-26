@@ -115,6 +115,7 @@ public class DirLiquidUnloader extends TjBlock {
 
         @Override
         public void buildConfiguration(Table table) {
+            super.buildConfiguration(table);
             ItemSelection.buildTable(block, table, content.liquids(), () -> sortLiquid, this::configure, selectionRows, selectionColumns);
         }
 

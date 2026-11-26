@@ -23,6 +23,7 @@ import tjTool.world.graphics.TjDraw;
 import static mindustry.Vars.*;
 import static tjTool.widgets.TjTable.*;
 import static tjTool.core.TjVars.halfSize;
+import static tjTool.world.LazyGetter.*;
 import static tjTool.world.Range.*;
 
 public class Beacon extends SandboxBlock {
@@ -101,6 +102,7 @@ public class Beacon extends SandboxBlock {
 
         @Override
         public void buildConfiguration(Table table) {
+            super.buildConfiguration(table);
             layout.build(block, table.background(Tex.pane), false);
         }
 
@@ -111,10 +113,10 @@ public class Beacon extends SandboxBlock {
 
         @Override
         public void read(Reads read, byte revision) {
-            if (c != null) {
-                if (c instanceof Item item) color = item.color;
-                else if (c instanceof Liquid liquid) color = liquid.color;
-            }
+            let(c, it -> {
+                if (it instanceof Item item) color = item.color;
+                else if (it instanceof Liquid liquid) color = liquid.color;
+            });
         }
     }
 }

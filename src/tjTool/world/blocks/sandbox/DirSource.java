@@ -42,10 +42,12 @@ import mindustry.world.blocks.ControlBlock;
 import mindustry.world.blocks.defense.turrets.*;
 import mindustry.world.consumers.*;
 import mindustry.world.draw.*;
+import mindustry.world.modules.*;
 import tjTool.core.*;
 import tjTool.world.graphics.*;
 
 import static mindustry.Vars.*;
+import static tjTool.core.TjVars.*;
 import static tjTool.widgets.TjTable.*;
 import static tjTool.world.LazyButton.*;
 import static tjTool.world.LazyGetter.*;
@@ -73,22 +75,23 @@ public class DirSource extends BaseSource {
             build.ammo = build.getTarget(ItemTurret.class::isInstance) ? content.item(id) : content.liquid(id);
             build.coolant = content.liquid(Strings.parseInt(arr[2]));
             build.overdrive = Strings.parseInt(arr[3]);
+            build.onConfig(build.ammo == null);
         });
         config(Block.class, (BuildType build, Block v) -> {
             lastConfig = null;
             if (v.isAir()) {
                 build.commandPos = null;
-                if (build.targetBuild instanceof Turret.TurretBuild turret)
-                    turret.logicControlTime = 0;
+                if (build.targetBuild instanceof Turret.TurretBuild it)
+                    it.logicControlTime = 0;
                 return;
             }
-            if (!(build.targetBuild instanceof BaseTurret.BaseTurretBuild turret)) return;
-            InputHandler.unitClear(turret instanceof ControlBlock controlBlock ? controlBlock.unit().getPlayer() : null);
-            float rotation = turret.rotation;
-            turret.tile.setBlock(v, build.team);
-            turret = (BaseTurret.BaseTurretBuild) build.targetBuild;
-            turret.rotation = rotation;
-            turret.block.placeEffect.at(turret, turret.block.size);
+            if (!(build.targetBuild instanceof BaseTurret.BaseTurretBuild it)) return;
+            InputHandler.unitClear(it instanceof ControlBlock controlBlock ? controlBlock.unit().getPlayer() : null);
+            float rotation = it.rotation;
+            it.tile.setBlock(v, build.team);
+            it = (BaseTurret.BaseTurretBuild) build.targetBuild;
+            it.rotation = rotation;
+            it.block.placeEffect.at(it, it.block.size);
         });
     }
 
@@ -109,17 +112,15 @@ public class DirSource extends BaseSource {
     }
 
     public class BuildType extends BaseSource.BuildType {
+        public final Seq<UnlockableContent> ammoSeq = new Seq<>();
+        public final Seq<Liquid> coolantSeq = new Seq<>();
+        public final Seq<UnlockableContent> consumeSeq = new Seq<>();
+        public final float[] overdrives = new float[]{1.5f, 2.25f, 2.5f};
         public @Nullable Building targetBuild = null;
         public @Nullable UnlockableContent ammo = null;
         public @Nullable Liquid coolant = null;
         public @Nullable Vec2 commandPos;
         public int overdrive = -1;
-        public Seq<Item> items = new Seq<>();
-        public Seq<Liquid> liquids = new Seq<>();
-        public Seq<UnlockableContent> ammoTypes = new Seq<>();
-        public Seq<Liquid> coolants = new Seq<>();
-        public Seq<UnlockableContent> consumes = new Seq<>();
-        public float[] overdrives = new float[]{1.5f, 2.25f, 2.5f};
         public float heat;
 
         public Layout layout = new Layout(this).with(
@@ -146,18 +147,17 @@ public class DirSource extends BaseSource {
         }
 
         public void drawItemSelections(Building building, Seq<UnlockableContent> selections) {
-            float dx = building.x - (building.block.size * 8) / 2f;
-            float dy = building.y + (building.block.size * 8) / 2f;
-            for (var selection : selections)
-                if (selection != null) {
-                    float s = 6f * selection.fullIcon.ratio();
-                    float h = 6f;
-                    Draw.mixcol(Color.darkGray, 1f);
-                    Draw.rect(selection.fullIcon, dx, dy - 1f, s, h);
-                    Draw.reset();
-                    Draw.rect(selection.fullIcon, dx, dy, s, h);
-                    dy -= 7f;
-                }
+            float dx = building.x - building.block.size * halfSize;
+            float dy = building.y + building.block.size * halfSize;
+            float h = iconSmall / 4;
+            for (var selection : selections) if (selection != null) {
+                float s = h * selection.fullIcon.ratio();
+                Draw.mixcol(Color.darkGray, 1);
+                Draw.rect(selection.fullIcon, dx, dy - 1, s, h);
+                Draw.reset();
+                Draw.rect(selection.fullIcon, dx, dy, s, h);
+                dy -= h + 1;
+            }
         }
 
         @Override
@@ -184,41 +184,61 @@ public class DirSource extends BaseSource {
             drawSelect();
         }
 
+        public void onConfig(boolean clear) {
+            let(targetBuild, it -> {
+                let(it.items, ItemModule::clear);
+                let(it.liquids, LiquidModule::clear);
+                if (it instanceof Turret.TurretBuild then) {
+                    then.ammo.clear();
+                    then.totalAmmo = 0;
+                    if (clear) then.reloadCounter = 0;
+                }
+            });
+        }
+
         @Override
         public void onProximityUpdate() {
-            items.clear();
-            liquids.clear();
-            ammoTypes.clear();
-            coolants.clear();
+            ammoSeq.clear();
+            coolantSeq.clear();
             if (!checkBuild(targetBuild = front())) {
                 deselect();
                 targetBuild = null;
                 ammo = null;
                 coolant = null;
                 overdrive = -1;
+                commandPos = null;
                 return;
             }
-
             var target = getTarget();
-
-            if (target.hasItems) content.items().each(target::consumesItem, items::add);
-            if (target.hasLiquids) content.liquids().each(target::consumesLiquid, liquids::add);
-
+            consumeSeq.clear();
+            if (target.hasItems) content.items().each(target::consumesItem, consumeSeq::add);
+            if (target.hasLiquids) content.liquids().each(target::consumesLiquid, consumeSeq::add);
             if (target instanceof BaseTurret baseTurret) {
-                if (target instanceof ItemTurret) {
-                    ammoTypes.add(items);
-                    items.clear();
-                } else if (target instanceof LiquidTurret || target instanceof ContinuousLiquidTurret) {
-                    ammoTypes.add(liquids);
-                    liquids.clear();
-                }
-
-                if (baseTurret.coolant != null) {
-                    liquids.each(baseTurret.coolant::consumes, coolants::add);
-                    coolants.each(liquids::remove);
+                let(baseTurret.coolant, it -> content.liquids().each(it::consumes, coolantSeq::add));
+                switch (target) {
+                    case ItemTurret it -> ammoSeq.addAll(it.ammoTypes.keys());
+                    case LiquidTurret it -> ammoSeq.addAll(it.ammoTypes.keys());
+                    case ContinuousLiquidTurret it -> ammoSeq.addAll(it.ammoTypes.keys());
+                    default -> {}
                 }
             }
-            consumes.clear().add(items).add(liquids);
+            ammoSeq.each(consumeSeq::remove);
+            coolantSeq.each(consumeSeq::remove);
+        }
+
+        public void dumpTo(Building to, Item it) {
+            if (to.acceptItem(this, it))
+                to.handleStack(it, to.acceptStack(it, 1000000, this), this);
+        }
+
+        public void dumpTo(Building to, Liquid it) {
+            if (to.acceptLiquid(this, it))
+                to.handleLiquid(this, it, to.block.liquidCapacity - to.liquids.get(it));
+        }
+
+        public void dumpTo(Building to, UnlockableContent it) {
+            if (it instanceof Item then) dumpTo(to, then);
+            else if (it instanceof Liquid then) dumpTo(to, then);
         }
 
         @Override
@@ -226,35 +246,19 @@ public class DirSource extends BaseSource {
             heat = Mathf.lerpDelta(heat, Mathf.num(overdrive > -1), 0.08f);
             if (targetBuild == null) return;
 
-            items.each(v -> targetBuild.acceptItem(this, v), v -> targetBuild.handleStack(v, targetBuild.acceptStack(v, 1000000, this), this));
-            liquids.each(v -> targetBuild.acceptLiquid(this, v), v -> targetBuild.liquids.set(v, Math.max(getTarget().liquidCapacity, targetBuild.liquids.get(v))));
+            if (targetBuild instanceof ItemTurret.ItemTurretBuild it) {
+                if (it.ammo.size == 1) it.ammo.first().amount = it.totalAmmo = ((ItemTurret) it.block).maxAmmo;
+                else it.ammo.clear();
+            }
+
+            consumeSeq.each(it -> dumpTo(targetBuild, it));
+            let(ammo, it -> dumpTo(targetBuild, it));
+            let(coolant, it -> dumpTo(targetBuild, it));
             if (overdrive > -1) targetBuild.applyBoost(overdrives[overdrive], 61);
             if (getTarget().acceptsPayload) content.blocks().each(BaseSource::canProduce,
                     v -> payloadPool(v, team, BaseSource.dumpPayload(this, targetBuild)));
             if (getTarget().acceptsUnitPayloads) content.units().each(BaseSource::canProduce,
                     v -> payloadPool(v, team, BaseSource.dumpPayload(this, targetBuild)));
-
-            if (getTarget(BaseTurret.class::isInstance)) {
-                if (targetBuild instanceof ItemTurret.ItemTurretBuild build) {
-                    if (ammo instanceof Item item) {
-                        if (build.ammo.size == 1 && ((ItemTurret.ItemEntry) build.ammo.first()).item == item) {
-                            build.ammo.first().amount = build.totalAmmo = ((ItemTurret) build.block).maxAmmo;
-                        } else {
-                            build.ammo.clear();
-                            build.handleItem(this, item);
-                        }
-                    } else {
-                        build.ammo.clear();
-                        build.totalAmmo = 0;
-                        build.reloadCounter = 0;
-                    }
-                } else {
-                    if (ammo instanceof Liquid liquid) targetBuild.liquids.set(liquid, getTarget().liquidCapacity);
-                    else ammoTypes.each(Liquid.class::isInstance, (Liquid liquid) -> targetBuild.liquids.set(liquid, 0));
-                }
-                if (coolant != null) targetBuild.liquids.set(coolant, getTarget().liquidCapacity);
-                else coolants.each(liquid -> targetBuild.liquids.set(liquid, 0));
-            }
 
             if (targetBuild instanceof Turret.TurretBuild && commandPos != null)
                 targetBuild.control(LAccess.shoot, commandPos.x / tilesize, commandPos.y / tilesize, 1, 0);
@@ -265,25 +269,25 @@ public class DirSource extends BaseSource {
                 if (getTarget(BaseTurret.class::isInstance)) {
                     var icon = getTarget() != null ? new TextureRegionDrawable(getTarget().uiIcon) : Icon.turret;
                     var tooltip = getTarget() != null ? getTarget().localizedName : bundle("ammo-config");
-                    if (!ammoTypes.any()) {
+                    if (!ammoSeq.any()) {
                         in.image(icon).size(uiSize).tooltip(tooltip, true);
                         in.image(Icon.cancel);
                         in.add();
-                    } else singleConfig(in, icon, tooltip, single -> eachRow(single, ammoTypes, it -> single.add(lazyButton(
+                    } else singleConfig(in, icon, tooltip, single -> eachRow(single, ammoSeq, it -> single.add(lazyButton(
                             new TextureRegionDrawable(it.uiIcon), () -> it == ammo, v -> configAll(() -> ammo = v ? it : null)))
                             .tooltip(it.emoji() + it.localizedName, true)),
                             () -> ammo = null, null);
-                    in.add(lazyButton(Icon.cancel, neverChecked, ign -> configAll(Blocks.air))).size(uiSize)
+                    in.add(lazyButton(Icon.cancel, neverChecked, ignore -> configAll(Blocks.air))).size(uiSize)
                             .visible(() -> commandPos != null).tooltip("@stance.stop").row();
                 }
-                if (coolants.any()) {
-                    singleConfig(in, Icon.star, bundle("config-boost"), single -> eachRow(single, coolants, it -> single.add(lazyButton(
+                if (coolantSeq.any()) {
+                    singleConfig(in, Icon.star, bundle("config-boost"), single -> eachRow(single, coolantSeq, it -> single.add(lazyButton(
                             new TextureRegionDrawable(it.uiIcon), () -> it == coolant, v -> configAll(() -> coolant = v ? it : null)))
                             .tooltip(getTarget() instanceof ReloadTurret reloadTurret ? it.emoji() + it.localizedName + "\n" + TjStat.boosters(reloadTurret, true, it) : it.localizedName, true)),
-                            () -> coolant = null, () -> coolant = coolants.max(v -> v.heatCapacity)).row();
+                            () -> coolant = null, () -> coolant = coolantSeq.max(v -> v.heatCapacity)).row();
                 }
-                if (consumes.any()) {
-                    singleConfig(in, Icon.download, bundle("config-consumes"), single -> eachRow(single, consumes, showConsumes(single, getTarget())), null, null).row();
+                if (consumeSeq.any()) {
+                    singleConfig(in, Icon.download, bundle("config-consumes"), single -> eachRow(single, consumeSeq, showConsumes(single, getTarget())), null, null).row();
                 }
                 if (getTarget(it -> it.canOverdrive)) {
                     singleConfig(in, Icon.effect, bundle("config-overdrive"), single -> {
@@ -295,11 +299,11 @@ public class DirSource extends BaseSource {
             }).touchable(Touchable.enabled);
         }
 
-        private Table singleConfig(Table table, Drawable drawable, String tooltip, Cons<Table> builder, @Nullable Runnable reset, @Nullable Runnable changed) {
+        private Table singleConfig(Table table, Drawable drawable, String tooltip, Cons<Table> builder, @Nullable Runnable reset, @Nullable Runnable favorite) {
             table.image(drawable).size(uiSize).tooltip(tooltip, true);
             table.table(reset != null ? Styles.black5 : Styles.black3, t -> builder.get(apply(t.left(), it -> it.defaults().size(uiSize)))).grow();
-            if (reset != null) table.add(lazyButton(Icon.undo, neverChecked, ign -> configAll(reset))).size(uiSize).tooltip("@table.reset", true);
-            if (changed != null) table.add(lazyButton(Icon.star, neverChecked, ign -> configAll(changed))).size(uiSize).tooltip("@table.favorite", true);
+            if (reset != null) table.add(lazyButton(Icon.undo, neverChecked, ignore -> configAll(reset))).size(uiSize).tooltip("@table.reset", true);
+            if (favorite != null) table.add(lazyButton(Icon.star, neverChecked, ignore -> configAll(favorite))).size(uiSize).tooltip("@table.favorite", true);
             return table;
         }
 
@@ -353,6 +357,7 @@ public class DirSource extends BaseSource {
         @Override
         public void buildConfiguration(Table table) {
             if (targetBuild == null) return;
+            super.buildConfiguration(table);
             if (!shown) {
                 leftList(table, t -> rebuildButton(t, table));
                 table.table(Tex.pane, this::content);

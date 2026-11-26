@@ -4,37 +4,38 @@ version = '1.0'
 
 sourceSets.main.java.srcDirs = ["src"]
 
-repositories{
+repositories {
     mavenCentral()
 
     //Downloads the dependencies JAR file from Mindustry releases; does not use any real repository. Surprisingly, this is the most reliable option.
-    ivy{
+    ivy {
         url = 'https://github.com/'
         patternLayout{artifact '/[organisation]/[module]/releases/download/[revision]/dependencies.jar'}
         metadataSources{ artifact() }
     }
 
     //If the version is set to 'latest', downloads the latest Mindustry *release* as a dependency
-    ivy{
+    ivy {
         url = 'https://github.com/'
         patternLayout{artifact '/[organisation]/[module]/releases/[revision]/download/dependencies.jar'}
         metadataSources{ artifact() }
     }
 
     //For depending on the absolute newest commit for Mindustry
-    ivy{
+    ivy {
         url = 'https://github.com/'
         patternLayout{artifact '/[organisation]/[module]/releases/download/master/[revision].jar'}
         metadataSources{ artifact() }
     }
 }
 
-java{
-    targetCompatibility = JavaVersion.VERSION_17
-    sourceCompatibility = JavaVersion.VERSION_17
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
 }
 
-ext{
+ext {
     // Mindustry version to depend on.
     // Valid values:
     // - latest: depend on the latest release of mindustry
@@ -45,15 +46,15 @@ ext{
     sdkRoot = System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SDK_ROOT")
 }
 
-dependencies{
+dependencies {
     compileOnly mindustryVersion == "be" ? "Anuken:MindustryBuilds:latest" : "Anuken:Mindustry:$mindustryVersion"
 }
 
-tasks.register('jarAndroid'){
+tasks.register('jarAndroid') {
     dependsOn "jar"
     def projectName = project.name
 
-    doLast{
+    doLast {
         if(!sdkRoot || !new File(sdkRoot).exists()) throw new GradleException("No valid Android SDK found. Ensure that ANDROID_HOME is set to your Android SDK directory.")
 
         def platformRoot = new File("$sdkRoot/platforms/").listFiles().sort().reverse().find{ f -> new File(f, "android.jar").exists() }
@@ -71,23 +72,23 @@ tasks.register('jarAndroid'){
     }
 }
 
-jar{
+jar {
     archiveFileName = "${project.name}Desktop.jar"
 
-    from{
+    from {
         configurations.runtimeClasspath.collect{ it.isDirectory() ? it : zipTree(it) }
     }
 
-    from(projectDir){
+    from(projectDir) {
         include "mod.hjson"
     }
 
-    from("assets/"){
+    from("assets/") {
         include "**"
     }
 }
 
-tasks.register('deploy', Jar){
+tasks.register('deploy', Jar) {
     def projectName = project.name
     dependsOn jarAndroid
     dependsOn jar
@@ -95,8 +96,8 @@ tasks.register('deploy', Jar){
 
     from{ [zipTree("build/libs/${projectName}Desktop.jar"), zipTree("build/libs/${projectName}Android.jar")] }
 
-    doLast{
-        delete{
+    doLast {
+        delete {
             delete "build/libs/${projectName}Android.jar"
         }
     }

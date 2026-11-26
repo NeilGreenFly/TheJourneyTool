@@ -167,7 +167,7 @@ public class MultiCrafter extends TjBlock {
 
         public void craft() {
             multiConsumers.trigger(currentConsumer, option, this);
-            for (var c : currentConsumer().output.items) forRange(c.amount, i -> offload(c.item));
+            for (var c : currentConsumer().output.items) forRange(c.amount, ignore -> offload(c.item));
             if (wasVisible) craftEffect.at(x, y);
             progress %= 1f;
         }
@@ -264,8 +264,8 @@ public class MultiCrafter extends TjBlock {
 
         @Override
         public void buildConfiguration(Table table) {
+            super.buildConfiguration(table);
             var image = new Image(Tex.pane) { int c; };
-            table.reset(); // 部分其他模组会调用 table.defaults() 导致这个 table 也跟着改, 不清楚原版重置为什么不顺便 .reset()
             table.background(Tex.paneLeft);
             table.table(info -> {
                 info.left().defaults().size(uiSize);
