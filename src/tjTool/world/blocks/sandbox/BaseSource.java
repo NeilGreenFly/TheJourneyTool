@@ -99,22 +99,30 @@ public abstract class BaseSource extends SandboxBlock {
 
         @Override
         public float heatFrac() {
-            return 1f;
+            return 1;
         }
 
-        public boolean configureBy(Building building) {
-            return false;
+        public boolean configureBy(Building building, boolean b) {
+            return building.block == block;
         }
 
         public void configAll(Runnable pre) {
+            configAll(pre, false);
+        }
+
+        public void configAll(Runnable pre, boolean b) {
             pre.run();
-            configAll(config());
+            configAll(config(), b);
         }
 
         public void configAll(Object value) {
+            configAll(value, false);
+        }
+
+        public void configAll(Object value, boolean b) {
             var seq = control.input.commandBuildings;
-            if (!seq.contains(this::configureBy)) configure(value);
-            else seq.each(this::configureBy, it -> it.configure(value));
+            if (!seq.contains(it -> configureBy(it, b))) configure(value);
+            else seq.each(it -> configureBy(it, b), it -> it.configure(value));
         }
     }
 }

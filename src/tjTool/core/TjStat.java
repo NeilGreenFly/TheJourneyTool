@@ -47,7 +47,7 @@ public final class TjStat {
     }
 
     public static StatValue multiConsumersConfig(MultiConsumer multiConsumers) {
-        return table -> table.row().table(paneLeft, multi -> multi.stack(
+        return table -> table.row().table(paneLeft, multi -> multi.margin(0, 10, 0, 0).stack(
                 new Table(bg -> forRange(multiConsumers.consumers.length, i -> bg.image().update(v -> v.color.a(Mathf.absin(i * 2 - Time.globalTime / 20, 1, 0.5f))).color(Color.darkGray).grow().row())),
                 new Table(content -> {
                     content.marginLeft(20).marginRight(20);
@@ -69,7 +69,7 @@ public final class TjStat {
                         }).growX().padTop(10).padBottom(10).row();
                     }
                 })
-        )).padTop(5).get().margin(0, 10, 0, 0);
+        )).padTop(5).padBottom(5);
     }
 
     public static void newConfigStats(Table table, TextureRegion region, String name, String description) {

@@ -139,11 +139,11 @@ public class DirSource extends BaseSource {
                 })));
 
         public Block getTarget() {
-            return targetBuild != null ? targetBuild.block : null;
+            return checkBuild(targetBuild) ? targetBuild.block : null;
         }
 
         public boolean getTarget(Boolf<Block> by) {
-            return targetBuild != null && by.get(targetBuild.block);
+            return checkBuild(targetBuild) && by.get(targetBuild.block);
         }
 
         public void drawItemSelections(Building building, UnlockableContent... selections) {
@@ -171,7 +171,7 @@ public class DirSource extends BaseSource {
         @Override
         public void drawSelect() {
             super.drawSelect();
-            if (targetBuild != null) {
+            if (checkBuild(targetBuild)) {
                 TjDraw.drawPlace(getTarget(), targetBuild.tile.x, targetBuild.tile.y, true);
                 drawItemSelection(getTarget());
                 drawItemSelections(targetBuild, ammo, coolant);
@@ -277,7 +277,7 @@ public class DirSource extends BaseSource {
                             it.uiIcon, () -> it == ammo, v -> configAll(() -> ammo = v ? it : null)))
                             .tooltip(it.emoji() + it.localizedName, true)),
                             () -> ammo = null, null);
-                    in.add(lazyButton(Icon.cancel, neverChecked, ignore -> configAll(Blocks.air))).size(uiSize)
+                    in.add(lazyButton(Icon.cancel, () -> true, ignore -> configAll(Blocks.air, true))).size(uiSize)
                             .visible(() -> commandPos != null).tooltip("@stance.stop").row();
                 }
                 if (coolantSeq.any()) {
@@ -316,34 +316,32 @@ public class DirSource extends BaseSource {
         }
 
         /**
-         * 摘自{@code TjConfigTable} {@code @deprecated}<p>
+         * 摘自{@code TjConfigTable} {@code @deprecated}
          */
         private static Cons<UnlockableContent> showConsumes(Table table, Block block) {
-            return item -> {
+            return content -> {
                 if (block == null) return;
-                boolean b = false;
-                for (var c : block.consumers) if (item instanceof Item v && c instanceof ConsumeItems cItems) {
-                    for (var cItem : cItems.items) if (v == cItem.item) {
-                        b = true;
-                        stack(table, cItem).tooltip(cItem.item.localizedName, true);
-                        break;
+                for (var consumer : block.consumers) switch (consumer) {
+                    case ConsumeItems it -> {
+                        if (!(content instanceof Item v)) continue;
+                        if (forFind(it.items, stack -> stack.item == v, stack ->
+                                stack(table, stack).tooltip(v.localizedName, true))) return;
                     }
-                    if (b) break;
-                } else if (item instanceof Liquid v) {
-                    if (c instanceof ConsumeLiquid cLiquid && v == cLiquid.liquid) {
-                        b = true;
-                        stack(table, new LiquidStack(cLiquid.liquid, cLiquid.amount)).tooltip(cLiquid.liquid.localizedName);
-                        break;
-                    } else if (c instanceof ConsumeLiquids cLiquids) {
-                        for (var cLiquid : cLiquids.liquids) if (v == cLiquid.liquid) {
-                            b = true;
-                            stack(table, cLiquid).tooltip(cLiquid.liquid.localizedName);
-                            break;
+                    case ConsumeLiquid it -> {
+                        if (!(content instanceof Liquid v)) continue;
+                        if (v == it.liquid) {
+                            stack(table, new LiquidStack(it.liquid, it.amount)).tooltip(v.localizedName);
+                            return;
                         }
                     }
-                    if (b) break;
+                    case ConsumeLiquids it -> {
+                        if (!(content instanceof Liquid v)) continue;
+                        if (forFind(it.liquids, stack -> stack.liquid == v, stack ->
+                                stack(table, stack).tooltip(v.localizedName, true))) return;
+                    }
+                    default -> {}
                 }
-                if (!b) stack(table, new Image(item.uiIcon), "").tooltip(item.localizedName);
+                stack(table, new Image(content.uiIcon), "").tooltip(content.localizedName);
             };
         }
 
@@ -363,35 +361,37 @@ public class DirSource extends BaseSource {
                 table.table(Tex.pane, this::content);
                 return;
             }
-            table.background(Tex.pane);
-            table.table(frame -> {
-                frame.table(Styles.black6, list -> {
-                    list.button(Icon.info, Styles.clearNonei, () -> {
-                        ui.content.show(getTarget());
-                        Events.fire(new EventType.BlockInfoEvent());
-                    }).tooltip("@info.title", true).size(uiSize).row();
-                    list.button(Icon.wrench, Styles.clearNonei, () -> {
-                        table.background(null).clear();
-                        leftList(table, t -> t.button(Icon.undo, Styles.clearNonei, () -> rebuild(table)).tooltip("@back", true).size(uiSize));
-                        table.table(Tex.pane, t -> layout.build(block, t, false));
-                        table.pack();
-                    }).tooltip(getTarget(BaseTurret.class::isInstance) ? Core.bundle.format("table.change-turret", getTarget().size) : "...", true).size(uiSize).row();
-                    rebuildButton(list, table).row();
-                }).padRight(8).top();
-                frame.image(new TextureRegion(getTarget().uiIcon)).tooltip(getTarget().localizedName, true).size(100f).pad(10f);
-                frame.image().color(Pal.gray).width(4).pad(-9, 8, -9, 8).growY();
-                frame.table(this::content).grow().row();
-            }).left().row();
-            table.image().color(Pal.gray).height(4).pad(8, -9, 8, -9).growX().row();
-            table.table(bars -> {
-                bars.defaults().growX().minWidth(300).height(18).pad(4);
-                targetBuild.displayBars(bars);
-            }).growX().row();
+            table.table(Tex.pane, root -> {
+                root.table(frame -> {
+                    frame.table(Styles.black6, list -> {
+                        list.button(Icon.info, Styles.clearNonei, () -> {
+                            ui.content.show(getTarget());
+                            Events.fire(new EventType.BlockInfoEvent());
+                        }).tooltip("@info.title", true).size(uiSize).row();
+                        list.button(Icon.wrench, Styles.clearNonei, () -> {
+                            root.background(null).clear();
+                            leftList(root, t -> t.button(Icon.undo, Styles.clearNonei, () -> rebuild(root)).tooltip("@back", true).size(uiSize));
+                            root.table(Tex.pane, t -> layout.build(block, t, false));
+                            root.pack();
+                        }).tooltip(getTarget(BaseTurret.class::isInstance) ? Core.bundle.format("table.change-turret", getTarget().size) : "...", true).size(uiSize).row();
+                        rebuildButton(list, root).row();
+                    }).padRight(8).top();
+                    frame.image(new TextureRegion(getTarget().uiIcon)).tooltip(getTarget().localizedName, true).size(100f).pad(10f);
+                    frame.image().color(Pal.gray).width(4).pad(-9, 8, -9, 8).growY();
+                    frame.table(this::content).grow().row();
+                }).left().row();
+                root.image().color(Pal.gray).height(4).pad(8, -9, 8, -9).growX().row();
+                root.table(bars -> {
+                    bars.defaults().growX().minWidth(300).height(18).pad(4);
+                    targetBuild.displayBars(bars);
+                }).growX().row();
+            }).touchable(Touchable.enabled);
         }
 
         @Override
         public void onCommand(Vec2 target) {
-            commandPos = target;
+            if (checkBuild(targetBuild) && targetBuild instanceof BaseTurret.BaseTurretBuild)
+                commandPos = target;
         }
 
         @Override
@@ -400,8 +400,8 @@ public class DirSource extends BaseSource {
         }
 
         @Override
-        public boolean configureBy(Building building) {
-            return building instanceof BuildType type && type.getTarget() == getTarget();
+        public boolean configureBy(Building building, boolean b) {
+            return building instanceof BuildType type && (b || type.getTarget() == getTarget());
         }
 
         @Override
@@ -411,7 +411,7 @@ public class DirSource extends BaseSource {
 
         @Override
         public float heat() {
-            return targetBuild != null ? super.heat() : 0f;
+            return checkBuild(targetBuild) ? super.heat() : 0;
         }
 
         @Override

@@ -4,6 +4,7 @@ description: "The Journey Tool"
 
 name: "tj-tool"
 author: "NeilGreenFly"
+repo: "NeilGreenFly/TheJourneyTool"
 
 main: "tjTool.TheJourney"
 java: true

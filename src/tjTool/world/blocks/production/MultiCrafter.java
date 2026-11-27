@@ -108,10 +108,9 @@ public class MultiCrafter extends TjBlock {
             for (var c : multiConsumers.optionalConsumers) {
                 for (var v : c.input.items) withTooltip(stack(t, v).get(), v.item, true);
                 for (var v : c.input.liquids) withTooltip(stack(t, v).get(), v.liquid, true);
-                t.add().growX();
-                t.add(Core.bundle.format("stat.efficiency", c.efficiency * 100)).row();
+                t.add(Core.bundle.format("stat.efficiency", c.efficiency * 100)).expandX().right().row();
             }
-        }).marginLeft(30).growX().padTop(10));
+        }).marginLeft(30).growX().padTop(5).padBottom(5));
     }
 
     @Override
@@ -131,7 +130,7 @@ public class MultiCrafter extends TjBlock {
         if (multiConsumers.hasOption()) for (var c : multiConsumers.optionalConsumers)
             for (var stack : c.input.liquids) addLiquidBar(stack.liquid);
         addBar("progress", (BuildType building) -> new Bar(
-                () -> Iconc.crafting + " " + (int) (building.progress() * 100) + " %" + (building.efficiency > 0 ? ("  [coral]" + Strings.fixed(building.currentConsumer().craftTime / 60 / building.efficiency * (1 - building.progress()), 2) + "[]s") : ""),
+                () -> Iconc.crafting + " " + (int) (building.progress() * 100) + " %" + (building.efficiency > 0 ? ("  [coral]" + Strings.fixed(building.currentConsumer().craftTime / 60 / building.efficiency / building.timeScale() * (1 - building.progress()), 2) + "[]s") : ""),
                 () -> Pal.ammo,
                 building::progress
         ));

@@ -146,7 +146,7 @@ public class SettingsViewerDialog {
                 it.setScrollingDisabled(false, true);
                 it.setOverscroll(false, false);
                 it.exited(() -> clearScrollFocus(it));
-            })).maxWidth(Core.graphics.getWidth()).grow();
+            })).maxWidth(Core.graphics.getWidth()).expand();
         }, () -> showMods).row();
         content.collapser(table -> {
             table.defaults().top().left();
@@ -162,7 +162,7 @@ public class SettingsViewerDialog {
                 it.setScrollingDisabled(false, true);
                 it.setOverscroll(false, false);
                 it.exited(() -> clearScrollFocus(it));
-            })).maxWidth(Core.graphics.getWidth()).grow();
+            })).maxWidth(Core.graphics.getWidth()).expand();
         }, () -> !showMods).row();
     }
 

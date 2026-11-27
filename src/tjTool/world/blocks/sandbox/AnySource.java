@@ -144,19 +144,21 @@ public class AnySource extends BaseSource {
                 """;
         public Layout layout = new Layout(this).with(
                 new Page(Icon.wrench).with(new EmptyContent<>(table -> {
-                    table.defaults().pad(5);
-                    addButton(table, Icon.box, () -> outputItem, v -> outputItem = v, Blocks.itemSource);
-                    addButton(table, Icon.liquid, () -> outputLiquid, v -> outputLiquid = v, Blocks.liquidSource);
-                    addButton(table, Icon.power, () -> outputPower, v -> outputPower = v, Blocks.powerSource);
-                    addButton(table, Icon.waves, () -> outputHeat, v -> outputHeat = v, Blocks.heatSource);
-                    addButton(table, Icon.units, () -> outputPayload, v -> outputPayload = v, Blocks.payloadSource);
-                    table.button(Icon.logic, Styles.clearNonei, () -> {
-                        boolean[] config = (boolean[]) config();
-                        Arrays.fill(config, !getStatus());
-                        configAll(config);
-                    }).size(uiSize).tooltip("@addall", true);
-                    table.row();
-                    table.button(Icon.trash, iconSize, () -> configAll(2)).size(uiSize).tooltip("@stance.stop", true).padTop(100);
+                    table.table(it -> {
+                        it.defaults().pad(5);
+                        addButton(it, Icon.box, () -> outputItem, v -> outputItem = v, Blocks.itemSource);
+                        addButton(it, Icon.liquid, () -> outputLiquid, v -> outputLiquid = v, Blocks.liquidSource);
+                        addButton(it, Icon.power, () -> outputPower, v -> outputPower = v, Blocks.powerSource);
+                        addButton(it, Icon.waves, () -> outputHeat, v -> outputHeat = v, Blocks.heatSource);
+                        addButton(it, Icon.units, () -> outputPayload, v -> outputPayload = v, Blocks.payloadSource);
+                        it.button(Icon.logic, Styles.clearNonei, () -> {
+                            boolean[] config = (boolean[]) config();
+                            Arrays.fill(config, !getStatus());
+                            configAll(config);
+                        }).size(uiSize).tooltip("@addall", true);
+                    }).row();
+                    table.add(lazyButton(Icon.cancel, () -> true, ignore -> configAll(2))).size(uiSize)
+                            .tooltip("@stance.stop", true).pad(5).right().visible(() -> commandPos != null);
                 })),
                 new Page(Icon.units).with(
                         new EmptyContent<>(table -> table.background(Styles.black6).label(() -> "Create a unit above").height(uiSize)),
@@ -286,11 +288,6 @@ public class AnySource extends BaseSource {
         @Override
         public void handleItem(Building source, Item item) {
             handle = false;
-        }
-
-        @Override
-        public boolean configureBy(Building building) {
-            return building instanceof BuildType;
         }
 
         @Override
