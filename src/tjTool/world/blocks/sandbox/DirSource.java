@@ -146,7 +146,7 @@ public class DirSource extends BaseSource {
             return targetBuild != null && by.get(targetBuild.block);
         }
 
-        public void drawItemSelections(Building building, Seq<UnlockableContent> selections) {
+        public void drawItemSelections(Building building, UnlockableContent... selections) {
             float dx = building.x - building.block.size * halfSize;
             float dy = building.y + building.block.size * halfSize;
             float h = iconSmall / 4;
@@ -174,7 +174,7 @@ public class DirSource extends BaseSource {
             if (targetBuild != null) {
                 TjDraw.drawPlace(getTarget(), targetBuild.tile.x, targetBuild.tile.y, true);
                 drawItemSelection(getTarget());
-                drawItemSelections(targetBuild, Seq.with(ammo, coolant));
+                drawItemSelections(targetBuild, ammo, coolant);
             }
         }
 
@@ -274,7 +274,7 @@ public class DirSource extends BaseSource {
                         in.image(Icon.cancel);
                         in.add();
                     } else singleConfig(in, icon, tooltip, single -> eachRow(single, ammoSeq, it -> single.add(lazyButton(
-                            new TextureRegionDrawable(it.uiIcon), () -> it == ammo, v -> configAll(() -> ammo = v ? it : null)))
+                            it.uiIcon, () -> it == ammo, v -> configAll(() -> ammo = v ? it : null)))
                             .tooltip(it.emoji() + it.localizedName, true)),
                             () -> ammo = null, null);
                     in.add(lazyButton(Icon.cancel, neverChecked, ignore -> configAll(Blocks.air))).size(uiSize)
@@ -282,7 +282,7 @@ public class DirSource extends BaseSource {
                 }
                 if (coolantSeq.any()) {
                     singleConfig(in, Icon.star, bundle("config-boost"), single -> eachRow(single, coolantSeq, it -> single.add(lazyButton(
-                            new TextureRegionDrawable(it.uiIcon), () -> it == coolant, v -> configAll(() -> coolant = v ? it : null)))
+                            it.uiIcon, () -> it == coolant, v -> configAll(() -> coolant = v ? it : null)))
                             .tooltip(getTarget() instanceof ReloadTurret reloadTurret ? it.emoji() + it.localizedName + "\n" + TjStat.boosters(reloadTurret, true, it) : it.localizedName, true)),
                             () -> coolant = null, () -> coolant = coolantSeq.max(v -> v.heatCapacity)).row();
                 }
@@ -291,9 +291,9 @@ public class DirSource extends BaseSource {
                 }
                 if (getTarget(it -> it.canOverdrive)) {
                     singleConfig(in, Icon.effect, bundle("config-overdrive"), single -> {
-                        single.add(lazyButton(new TextureRegionDrawable(Blocks.overdriveProjector.uiIcon), () -> overdrive == 0, v -> configAll(() -> overdrive = v ? 0 : -1))).tooltip("150%", true);
-                        single.add(lazyButton(new TextureRegionDrawable(Blocks.overdriveProjector.uiIcon), () -> overdrive == 1, v -> configAll(() -> overdrive = v ? 1 : -1))).tooltip("225%", true);
-                        single.add(lazyButton(new TextureRegionDrawable(Blocks.overdriveDome.uiIcon), () -> overdrive == 2, v -> configAll(() -> overdrive = v ? 2 : -1))).tooltip("250%", true);
+                        single.add(lazyButton(Blocks.overdriveProjector.uiIcon, () -> overdrive == 0, v -> configAll(() -> overdrive = v ? 0 : -1))).tooltip("150%", true);
+                        single.add(lazyButton(Blocks.overdriveProjector.uiIcon, () -> overdrive == 1, v -> configAll(() -> overdrive = v ? 1 : -1))).tooltip("225%", true);
+                        single.add(lazyButton(Blocks.overdriveDome.uiIcon, () -> overdrive == 2, v -> configAll(() -> overdrive = v ? 2 : -1))).tooltip("250%", true);
                     }, () -> overdrive = -1, () -> overdrive = 2).row();
                 }
             }).touchable(Touchable.enabled);

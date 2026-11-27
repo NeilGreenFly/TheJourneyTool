@@ -9,7 +9,6 @@ import arc.graphics.g2d.Lines;
 import arc.graphics.g2d.TextureRegion;
 import arc.math.Mathf;
 import arc.scene.event.Touchable;
-import arc.scene.style.TextureRegionDrawable;
 import arc.scene.ui.Label;
 import arc.scene.ui.Slider;
 import arc.scene.ui.layout.Table;
@@ -218,7 +217,7 @@ public class OverdriveSource extends SandboxBlock {
                 });
                 t.row().image(Icon.effect);
                 configs.each(current -> {
-                    var button = new Table(b -> b.add(lazyButton(new TextureRegionDrawable(current.block.uiIcon), neverChecked, ignore -> {
+                    var button = new Table(b -> b.add(lazyButton(current.block.uiIcon, neverChecked, ignore -> {
                         configure(current.serialize());
                         speedSlider.setValue(current.speed);
                         rangeSlider.setValue(current.range);

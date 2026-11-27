@@ -6,6 +6,7 @@ import arc.scene.ui.layout.Table;
 import arc.util.Eachable;
 import mindustry.entities.units.BuildPlan;
 import mindustry.gen.Building;
+import mindustry.ui.fragments.BlockConfigFragment;
 import mindustry.world.Block;
 import mindustry.world.Tile;
 import mindustry.world.draw.DrawBlock;
@@ -102,6 +103,7 @@ public abstract class TjBlock extends Block implements Bundle {
             table.pack();
         }
 
+        /** @see BlockConfigFragment#showConfig(Building) */
         @Override
         public void buildConfiguration(Table table) {
             table.reset();

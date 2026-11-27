@@ -18,9 +18,9 @@ import mindustry.logic.LAccess;
 import mindustry.type.Item;
 import mindustry.ui.Styles;
 import mindustry.world.Tile;
-import mindustry.world.blocks.ItemSelection;
 import mindustry.world.meta.BlockGroup;
 import tjTool.content.TjSettings;
+import tjTool.widgets.GridSelection;
 import tjTool.world.blocks.TjBlock;
 
 import static mindustry.Vars.*;
@@ -170,7 +170,7 @@ public class MultiSorter extends TjBlock {
         public void buildConfiguration(Table table) {
             super.buildConfiguration(table);
             leftList(table, t -> t.button(Icon.wrench, Styles.clearNonei, () -> configure(serialize(sortItem, !enabled))).tooltip("@table.toggle", true).size(uiSize));
-            ItemSelection.buildTable(block, table, content.items(), () -> sortItem, item -> configure(serialize(item, enabled)), selectionRows, selectionColumns);
+            table.add(GridSelection.build(content.items(), () -> sortItem, item -> configure(serialize(item, enabled)), selectionRows, selectionColumns));
         }
 
         @Override

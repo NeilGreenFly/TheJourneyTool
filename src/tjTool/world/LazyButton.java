@@ -1,6 +1,7 @@
 package tjTool.world;
 
 import arc.func.*;
+import arc.graphics.g2d.TextureRegion;
 import arc.scene.style.TextureRegionDrawable;
 import arc.scene.ui.ImageButton;
 import arc.scene.ui.layout.Cell;
@@ -22,6 +23,14 @@ public final class LazyButton {
 
     public static Cell<ImageButton> add(Table table, ImageButton button) {
         return table.add(button).size(uiSize);
+    }
+
+    public static ImageButton lazyButton(Boolp isChecked, @Nullable Boolc changed) {
+        return lazyButton(null, null, isChecked, changed);
+    }
+
+    public static ImageButton lazyButton(TextureRegion icon, Boolp isChecked, @Nullable Boolc changed) {
+        return lazyButton(new TextureRegionDrawable(icon), null, isChecked, changed);
     }
 
     public static ImageButton lazyButton(TextureRegionDrawable icon, Boolp isChecked, @Nullable Boolc changed) {
