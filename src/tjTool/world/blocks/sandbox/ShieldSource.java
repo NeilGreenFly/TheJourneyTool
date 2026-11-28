@@ -1,7 +1,7 @@
 package tjTool.world.blocks.sandbox;
 
 import arc.scene.ui.layout.Table;
-import arc.util.Align;
+import mindustry.gen.Building;
 import mindustry.gen.Icon;
 import mindustry.gen.Tex;
 import mindustry.graphics.Drawf;
@@ -25,6 +25,7 @@ public class ShieldSource extends BaseShield {
         alwaysUnlocked = true;
         placeableLiquid = true;
         config(Float.class, (BuildingType build, Float v) -> build.optionalEfficiency = v);
+        lastConfig = 1f;
     }
 
     @Override
@@ -49,11 +50,18 @@ public class ShieldSource extends BaseShield {
     public class BuildingType extends BaseShieldBuild {
         @Override
         public void buildConfiguration(Table table) {
+            table.reset();
             table.background(Tex.pane).left();
             table.image(region).tooltip(localizedName, true).size(iconSize).pad(10);
             table.slider(0, 1, 0.05f, optionalEfficiency, this::configure).width(200).row();
-            table.image(Icon.resize).tooltip("Range", true).size(iconSize).pad(10);
-            table.label(() -> String.format("%.2f / %.2f", optionalEfficiency * radius / 8, radius / 8)).color(validColor(enabled)).growX().labelAlign(Align.right);
+            table.image(Icon.resize).tooltip("@stat.range", true).size(iconSize).pad(10);
+            table.label(() -> String.format("%.2f / %.2f", optionalEfficiency * radius / tilesize, radius / tilesize)).color(validColor(enabled)).expandX().right();
+        }
+
+        @Override
+        public boolean onConfigureBuildTapped(Building other) {
+            if (this == other) deselect();
+            return this != other;
         }
 
         @Override

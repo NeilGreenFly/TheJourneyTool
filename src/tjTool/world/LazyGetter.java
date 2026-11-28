@@ -59,6 +59,10 @@ public final class LazyGetter {
         if (any != null) it.get(any);
     }
 
+    public static <T, E extends T> void asLet(T any, Class<E> type, Cons<E> it) {
+        if (type.isInstance(any)) it.get(type.cast(any));
+    }
+
     public static void clearScrollFocus(Element element) {
         if (element.hasScroll()) Core.scene.setScrollFocus(null);
     }

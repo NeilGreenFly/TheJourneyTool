@@ -259,12 +259,12 @@ public final class TjDraw {
             float d = z * 0.95f;
             Draw.z(Layer.effect);
             Lines.stroke(32);
-            Draw.color(c1.set(color).a(Mathf.clamp(a, 0, 0.3f)));
+            Draw.color(color, Mathf.clamp(a, 0, 0.3f));
             Lines.circle(camera.position.x - dx * d, camera.position.y - dy * d, iconSize);
-            Draw.color(c1.set(color).a(Mathf.clamp(a, 0, 0.5f)));
+            Draw.color(color, Mathf.clamp(a, 0, 0.5f));
             arcCircle(camera.position.x - dx * d, camera.position.y - dy * d, iconSize + 64, 6, 0.1f, 0.5f);
             d = z * 0.9f;
-            Draw.color(c1.set(color).a(Mathf.clamp(a, 0, 0.25f)));
+            Draw.color(color, Mathf.clamp(a, 0, 0.25f));
             arcCircle(camera.position.x - dx * d, camera.position.y - dy * d, iconSize / 2, 3, 0.16f, -0.5f);
             Draw.color();
             Draw.alpha(len);

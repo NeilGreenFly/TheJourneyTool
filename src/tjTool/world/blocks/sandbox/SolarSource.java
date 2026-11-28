@@ -1,6 +1,9 @@
 package tjTool.world.blocks.sandbox;
 
-import arc.graphics.g2d.*;
+import arc.Core;
+import arc.graphics.g2d.Draw;
+import arc.graphics.g2d.TextureRegion;
+import arc.math.Mathf;
 import mindustry.gen.Building;
 import mindustry.world.blocks.power.SolarGenerator;
 import tjTool.core.*;
@@ -8,12 +11,11 @@ import tjTool.widgets.TjBar;
 import tjTool.world.AutoTile;
 import tjTool.world.graphics.TjDraw;
 
-import static arc.Core.atlas;
 import static arc.math.geom.Geometry.d8;
-import static mindustry.Vars.world;
 import static mindustry.world.blocks.power.PowerNode.makeBatteryBalance;
 import static mindustry.world.blocks.power.PowerNode.makePowerBalance;
 import static tjTool.world.AutoTile.*;
+import static tjTool.world.LazyGetter.asLet;
 
 public class SolarSource extends SolarGenerator {
     TextureRegion[] regions;
@@ -32,7 +34,7 @@ public class SolarSource extends SolarGenerator {
     @Override
     public void load() {
         super.load();
-        regions = atlasRegions(atlas.find(name + "-atlas"), 32, 32, 0);
+        regions = atlasRegions(Core.atlas.find(name + "-atlas"), 32, 32, 0);
     }
 
     @Override
@@ -43,8 +45,6 @@ public class SolarSource extends SolarGenerator {
 
     @Override
     public void setBars() {
-        super.setBars();
-        removeBar("power");
         addBar("health", TjBar.healthBar);
         addBar("power", makePowerBalance());
         addBar("batteries", makeBatteryBalance());
@@ -57,8 +57,8 @@ public class SolarSource extends SolarGenerator {
     }
 
     @SuppressWarnings("unused")
-    public class BuildingType extends GeneratorBuild implements AutoTile {
-        protected int index = 0;
+    public class BuildingType extends SolarGeneratorBuild implements AutoTile {
+        protected int bits;
 
         @Override
         public boolean checkBuild(Building other) {
@@ -67,12 +67,12 @@ public class SolarSource extends SolarGenerator {
 
         @Override
         public void draw() {
-            Draw.rect(regions[tileMap[index]], x, y);
+            Draw.rect(regions[tileMap[bits]], x, y);
         }
 
         @Override
         public void updateTile() {
-            productionEfficiency = 1f;
+            productionEfficiency = Mathf.num(enabled);
         }
 
         @Override
@@ -80,12 +80,11 @@ public class SolarSource extends SolarGenerator {
             super.updateProximity();
             proximityTileUpdate();
             for (var point : d8)
-                if (world.build(tileX() + point.x, tileY() + point.y) instanceof BuildingType other && other.team == this.team)
-                    other.proximityTileUpdate();
+                asLet(tile.nearby(point).build, BuildingType.class, BuildingType::proximityTileUpdate);
         }
 
         public void proximityTileUpdate() {
-            index = getIndex8(this);
+            bits = getIndex8(this);
         }
     }
 }

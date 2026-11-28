@@ -5,6 +5,7 @@ import arc.graphics.g2d.*;
 import arc.math.Mathf;
 import mindustry.Vars;
 import mindustry.gen.Building;
+import mindustry.gen.Teamc;
 import mindustry.graphics.*;
 import mindustry.type.Item;
 import mindustry.type.Liquid;
@@ -69,7 +70,7 @@ public abstract class SandboxBlock extends TjBlock {
     }
 
     public abstract class BuildType extends TjBlock.BuildType {
-        protected float selectingDrawRadius = 0f;
+        protected float selectingDrawRadius = 0;
 
         public boolean checkBuild(Building other) {
             return other != null && other.team == team;
@@ -99,6 +100,14 @@ public abstract class SandboxBlock extends TjBlock {
                     other -> checkBuild(other) && (other.block.hasItems || other.block.hasLiquids),
                     other -> Drawf.selected(other.tile, team.color));
         }
+
+        @Override
+        public int acceptStack(Item item, int amount, Teamc source) {
+            return 0;
+        }
+
+        @Override
+        public void handleStack(Item item, int amount, Teamc source) {}
 
         @Override
         public boolean acceptItem(Building source, Item item) {

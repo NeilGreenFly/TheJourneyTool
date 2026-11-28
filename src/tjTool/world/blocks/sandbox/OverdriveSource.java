@@ -294,7 +294,7 @@ public class OverdriveSource extends SandboxBlock {
                 Draw.alpha(1);
                 if (enabled) Draw.color(baseColor, phaseColor, Mathf.clamp(Math.abs(overdriveConfig.range - smoothRange) / 160));
                 else Draw.color(BlockStatus.logicDisable.color, baseColor, Mathf.clamp(smoothRange / overdriveConfig.range));
-                Fill.poly(x, y, 32, smoothRange, Time.time / 10);
+                Fill.poly(x, y, 24, smoothRange, Time.time / 10);
             }
             Draw.reset();
 
