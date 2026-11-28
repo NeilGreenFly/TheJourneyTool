@@ -20,6 +20,7 @@ import static mindustry.Vars.renderer;
 import static mindustry.Vars.tilesize;
 import static tjTool.core.TjVars.halfSize;
 import static tjTool.world.LazyGetter.*;
+import static tjTool.world.Range.*;
 
 @SuppressWarnings("unused")
 public final class TjDraw {
@@ -39,16 +40,18 @@ public final class TjDraw {
     }
 
     /**
-     * @param rawtext rawtext
-     * @param color readonly
-     * @param colorTo readonly
-     * @return gradient text
+     * @param rawtext Rawtext
+     * @param color Readonly
+     * @param colorTo Readonly
+     * @return Gradient text
+     * @author NeilGreenFly
      */
     public static String gradient(String rawtext, Color color, Color colorTo) {
-        return apply(new StringBuilder(), stringBuilder -> {
-            for (int i = 0; i < rawtext.length(); i += 1)
-                stringBuilder.append(cFmt(c1.set(color).lerp(colorTo, (float) i / rawtext.length()))).append(rawtext.charAt(i)).append("[]");
-        }).toString();
+        int length = rawtext.length();
+        return apply(new StringBuilder(length * 14), builder -> forRange(length, i -> let(rawtext.charAt(i), it -> {
+            if (it == ' ') builder.append(it);
+            else builder.append(cFmt(c1.set(color).lerp(colorTo, (float) i / length))).append(it).append("[]");
+        }))).toString();
     }
 
     public static void arcCircle(float x, float y, float radius, int sectors, float fraction, float rotateSpeed) {
@@ -107,6 +110,14 @@ public final class TjDraw {
 
     /**
      * Draw reference lines when placing.
+     * @see TjDraw#drawPlace(Block, int, int, float, boolean)
+     */
+    public static void drawPlace(Block block, int x, int y, boolean valid) {
+        drawPlace(block, x, y, 16, valid);
+    }
+
+    /**
+     * Draw reference lines when placing.
      * For example:
      * <blockquote><pre>
      *     {@code @Override}
@@ -115,17 +126,18 @@ public final class TjDraw {
      *         TjDraw.drawPlace(this, x, y, valid);
      *     }
      * </pre></blockquote>
-     * @param block The block which is placing
-     * @param x     x
-     * @param y     y
-     * @param valid Whether it is allowed to place this block here
+     * @param block  The block which is placing
+     * @param x      x
+     * @param y      y
+     * @param length Unit: block
+     * @param valid  Whether it is allowed to place this block here
      * @author NeilGreenFly
      * @see mindustry.world.Block#drawPlace(int, int, int, boolean)
      */
-    public static void drawPlace(Block block, int x, int y, boolean valid) {
+    public static void drawPlace(Block block, int x, int y, float length, boolean valid) {
         float width = 2;
-        float r = tilesize * block.size / 2f;
-        float l = tilesize * 16;
+        float r = halfSize * block.size;
+        float l = tilesize * length;
         float[] w = new float[]{width / 2f, r - width};
         float cx = tilesize * x + block.offset;
         float cy = tilesize * y + block.offset;
@@ -186,10 +198,18 @@ public final class TjDraw {
                 i * 90);
     }
 
+    /**
+     * 设置信标高度 ( >= 1 )
+     * @see TjDraw#beacon(float, float, float, Color, float, Boolf3, TextureRegion)
+     */
     public static void beacon(float height) {
         z = height;
     }
 
+    /**
+     * Draw a beacon.
+     * @see TjDraw#beacon(float, float, float, Color, float, Boolf3, TextureRegion)
+     */
     public static void beacon(Building building, Color color, TextureRegion icon) {
         Boolf3<Float, Float, Integer> b = (x, y, i) -> {
             // Building building = world.buildWorld(x, y);
@@ -202,6 +222,10 @@ public final class TjDraw {
         beacon(building.x, building.y, building.block.size * halfSize, color, 0.7f, b, icon);
     }
 
+    /**
+     * Draw a beacon.
+     * @see TjDraw#beacon(float, float, float, Color, float, Boolf3, TextureRegion)
+     */
     public static void beacon(float x, float y, float r, Color color, Float alpha) {
         beacon(x, y, r, color, alpha, null, null);
     }

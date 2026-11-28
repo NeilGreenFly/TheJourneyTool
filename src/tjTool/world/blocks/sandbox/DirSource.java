@@ -18,7 +18,6 @@ import arc.scene.ui.layout.Table;
 import arc.struct.Seq;
 import arc.util.Nullable;
 import arc.util.Strings;
-import arc.util.Tmp;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
 import mindustry.content.Blocks;
@@ -56,6 +55,9 @@ import static tjTool.world.Range.*;
 public class DirSource extends BaseSource {
     public static boolean shown = true;
 
+    public Color colorFrom = Color.valueOf("#D2F0FF");
+    public Color colorTo = Color.valueOf("#CBA3FF");
+
     public DirSource(String name) {
         super(name);
         rotate = true;
@@ -70,7 +72,7 @@ public class DirSource extends BaseSource {
     @Override
     protected void config() {
         config(4, (BuildType build, String[] arr) -> {
-            if (build.getTarget(it -> it.id != Strings.parseInt(arr[0]))) return;
+            if (!build.getTarget(it -> it.id == Strings.parseInt(arr[0]))) return;
             int id = Strings.parseInt(arr[1]);
             build.ammo = build.getTarget(ItemTurret.class::isInstance) ? content.item(id) : content.liquid(id);
             build.coolant = content.liquid(Strings.parseInt(arr[2]));
@@ -122,6 +124,7 @@ public class DirSource extends BaseSource {
         public @Nullable Vec2 commandPos;
         public int overdrive = -1;
         public float heat;
+        private float length;
 
         public Layout layout = new Layout(this).with(
                 new Page(Icon.wrench).with(Selection.unlockableContent(() -> content.blocks().select(block -> targetBuild instanceof BaseTurret.BaseTurretBuild && block instanceof BaseTurret && block.size == getTarget().size).as(), this::getTarget)), // use ::as will throw NullPointerException.
@@ -160,22 +163,27 @@ public class DirSource extends BaseSource {
             }
         }
 
+        private void updateLength() {
+            length = Mathf.lerp(length, commandPos == null ? 8 : 2, 0.1f);
+        }
+
         @Override
         public void draw() {
             super.draw();
             Draw.z(Layer.blockAdditive);
-            TjDraw.overdrive(this, Color.valueOf(Tmp.c1, "#D2F0FF"), Color.valueOf(Tmp.c2, "#CBA3FF"), heat);
+            TjDraw.overdrive(this, colorFrom, colorTo, heat);
             if (checkBuild(targetBuild)) TjDraw.overdrive(targetBuild, TjColor.phaseColor, heat);
+            updateLength();
         }
 
         @Override
         public void drawSelect() {
             super.drawSelect();
-            if (checkBuild(targetBuild)) {
-                TjDraw.drawPlace(getTarget(), targetBuild.tile.x, targetBuild.tile.y, true);
+            let(targetBuild, it -> {
+                TjDraw.drawPlace(getTarget(), it.tile.x, it.tile.y, length, true);
                 drawItemSelection(getTarget());
-                drawItemSelections(targetBuild, ammo, coolant);
-            }
+                drawItemSelections(it, ammo, coolant);
+            });
         }
 
         @Override

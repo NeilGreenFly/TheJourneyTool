@@ -8,7 +8,7 @@ import tjTool.func.ForCons;
 public final class Range {
 
     public static void forRange(int to, Intc cons) {
-        forRange(0, to, cons);
+        forRange(0, to, 1, cons);
     }
 
     public static void forRange(int from, int to, Intc cons) {
