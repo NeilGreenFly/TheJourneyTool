@@ -333,10 +333,10 @@ public class MultiCrafter extends TjBlock {
 
         @Override
         public void displayConsumption(Table table) {
-            multiConsumers.last = -1;
+            MultiConsumer.last = -1;
             table.update(() -> {
-                if (multiConsumers.last != currentConsumer) {
-                    multiConsumers.last = currentConsumer;
+                if (MultiConsumer.last != currentConsumer) {
+                    MultiConsumer.last = currentConsumer;
                     currentConsumer().displayConsumption(apply(table, Group::clear).left(), this);
                 }
             });

@@ -22,7 +22,7 @@ public class MultiConsumer {
     public int multiplier = 4;
     public int itemCapacity = 0;
     public int[] capacities;
-    public int last;
+    public static int last;
 
     public MultiConsumer(SingleConsumer... consumers) {
         this.consumers = consumers;

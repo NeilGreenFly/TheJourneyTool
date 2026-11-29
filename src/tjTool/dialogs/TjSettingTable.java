@@ -1,22 +1,18 @@
 package tjTool.dialogs;
 
-import arc.flabel.FLabel;
 import arc.func.Cons;
-import arc.graphics.Color;
 import arc.scene.style.Drawable;
-import arc.scene.ui.TextArea;
 import arc.struct.Seq;
 import mindustry.gen.Icon;
-import mindustry.gen.Tex;
 import mindustry.ui.Styles;
 import mindustry.ui.dialogs.SettingsMenuDialog;
 import mindustry.ui.dialogs.SettingsMenuDialog.*;
-import tjTool.core.TjStat;
-import tjTool.world.Range;
+import tjTool.widgets.FLabelDebugTable;
 
 import static arc.Core.settings;
 import static mindustry.Vars.ui;
 import static tjTool.TheJourney.theJourney;
+import static tjTool.widgets.TjTable.*;
 import static tjTool.world.Bundle.at;
 import static tjTool.world.LazyGetter.apply;
 
@@ -38,33 +34,13 @@ public class TjSettingTable {
             @Override
             public void rebuild() {
                 super.rebuild();
-                row().table(t -> {
-                    float h = 40;
-                    apply(t.button("TJ", Styles.cleart, TjStat.updateDialog::show), it -> it.get().color.a(0.2f)).size(h).right().row();
-                    var to = new FLabel("Click the button to refresh ->");
-                    var from = new TextArea("{rainbow}DEFAULT-TEXT{/rainbow} ");
-                    to.setWrap(true);
-                    t.table(Styles.black6, title -> title.left().labelWrap("FLabel Debug").color(Color.darkGray)).margin(5).growX().row();
-                    t.add(to).growX().padTop(5).row();
-                    t.image().color(Color.darkGray).height(5).growX().padTop(5).row();
-                    t.add(from).height(200).growX().row();
-                    t.table(buttons -> {
-                        var skip = apply(buttons.button("skip", Styles.clearTogglet, () -> {}).size(h).get(), v -> v.setChecked(true));
-                        var restart = buttons.button(Icon.upOpen, Styles.clearNonei, h, () -> {
-                            to.restart(from.getText());
-                            if (skip.isChecked()) to.skipToTheEnd();
-                        }).growX().get();
-                        var end = apply(buttons.button("/t", Styles.clearTogglet, () -> {}).tooltip("自动追加结束 /token").size(h).get(), v -> v.setChecked(true));
-                        String[] effects = new String[]{"ease", "jump", "shake", "sick", "wave", "wind", "rainbow", "gradient", "fade", "blink"};
-                        buttons.row().table(q -> Range.forEach(effects, (i, token) -> {
-                            q.button(token, Styles.cleart, () -> {
-                                from.setText(from.getText() + "{" + token + "}" + (end.isChecked() ? " T {/" + token + "} " : ""));
-                                restart.fireClick();
-                            }).margin(5).growX().tooltip(tooltip -> tooltip.background(Tex.paneLeft)
-                                    .add(new FLabel("{" + token + "}" + token + "-" + token)));
-                            if (i % 2 == 1) q.row();
-                        })).colspan(2).growX().row();
-                    }).growX().row();
+                row().table(table -> {
+                    table.table(t -> {
+                        t.left().defaults().size(uiSize);
+                        t.button("TJ", Styles.cleart, TjDialog.updateDialog::show);
+                        t.button(Icon.settings, Styles.clearNonei, SettingsViewerDialog::show);
+                    }).padBottom(20).row();
+                    table.add(new FLabelDebugTable()).growX().row();
                 }).top().growX().padTop(50);
             }
         }); }}, v -> v.table.rebuild()));

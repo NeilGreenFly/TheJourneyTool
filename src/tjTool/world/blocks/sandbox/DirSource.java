@@ -43,6 +43,7 @@ import mindustry.world.consumers.*;
 import mindustry.world.draw.*;
 import mindustry.world.modules.*;
 import tjTool.core.*;
+import tjTool.widgets.DynamicTable;
 import tjTool.world.graphics.*;
 
 import static mindustry.Vars.*;
@@ -364,6 +365,7 @@ public class DirSource extends BaseSource {
         public void buildConfiguration(Table table) {
             if (targetBuild == null) return;
             super.buildConfiguration(table);
+            DynamicTable.set(table, targetBuild);
             if (!shown) {
                 leftList(table, t -> rebuildButton(t, table));
                 table.table(Tex.pane, this::content);

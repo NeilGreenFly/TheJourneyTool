@@ -43,6 +43,11 @@ public final class Range {
                 cons.get(it);
     }
 
+    public static <T> void forEach(T[] arr, Cons<T> cons) {
+        for (T it : arr)
+            cons.get(it);
+    }
+
     public static <T> boolean forFind(T[] arr, Boolf<T> pred, Cons<T> cons) {
         for (T it : arr)
             if (pred.get(it)) {

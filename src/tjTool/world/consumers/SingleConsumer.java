@@ -8,6 +8,7 @@ import mindustry.ui.ReqImage;
 
 import static mindustry.world.meta.StatValues.stack;
 import static tjTool.widgets.TjTable.iconSize;
+import static tjTool.world.Range.*;
 
 public class SingleConsumer extends BaseConsumer {
     public float craftTime = 60;
@@ -90,10 +91,8 @@ public class SingleConsumer extends BaseConsumer {
     public void displayConsumption(Table table, Building building) {
         table.table(c -> {
             c.defaults().size(iconSize).padRight(8);
-            for (var v : input.items)
-                c.add(new ReqImage(stack(v.item, v.amount), () -> building.items.has(v.item, v.amount)));
-            for (var v : input.liquids)
-                c.add(new ReqImage(v.liquid.uiIcon, () -> building.liquids.get(v.liquid) > 0));
+            forEach(input.items, it -> c.add(new ReqImage(stack(it), () -> building.items.has(it.item, it.amount))));
+            forEach(input.liquids, it -> c.add(new ReqImage(it.liquid.uiIcon, () -> building.liquids.get(it.liquid) > 0)));
         });
     }
 }

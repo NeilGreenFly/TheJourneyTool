@@ -33,10 +33,10 @@ import tjTool.world.graphics.TjDraw;
 import tjTool.world.graphics.TjColor;
 
 import static mindustry.Vars.*;
+import static tjTool.core.TjVars.*;
 import static tjTool.world.LazyButton.*;
 import static tjTool.world.graphics.TjDraw.rainbow;
 import static tjTool.widgets.TjTable.*;
-import static tjTool.core.TjVars.halfSize;
 import static tjTool.world.LazyGetter.*;
 
 /**
@@ -121,8 +121,12 @@ public class OverdriveSource extends SandboxBlock {
             var arr = config.split(";");
             if (arr.length > 1) range = Strings.parseFloat(arr[1]);
         }
-        Drawf.dashCircle(pos(x), pos(y), range, baseColor);
         indexer.eachBlock(player.team(), pos(x), pos(y), range, this::selectBy, this::selectDraw);
+        TjDraw.lightPoly(pos(x), pos(y), circleSizes, range, baseColor, circleRot());
+    }
+
+    protected static float circleRot() {
+        return Time.time / 10;
     }
 
     public boolean selectBy(Building other) {
@@ -171,21 +175,26 @@ public class OverdriveSource extends SandboxBlock {
 
             if ((charge += smoothEfficiency * Time.delta) < reload) return;
             charge = 0;
-            if (overdriveConfig.range > 0 && overdriveConfig.speed > 1) indexer.eachBlock(this, overdriveConfig.range, OverdriveSource.this::selectBy,
-                    other -> other.applyBoost(overdriveConfig.speed, reload + 1));
+            if (overdriveConfig.range > 0 && overdriveConfig.speed > 1)
+                indexer.eachBlock(this, overdriveConfig.range, OverdriveSource.this::selectBy,
+                        other -> other.applyBoost(overdriveConfig.speed, reload + 1));
         }
 
         @Override
         public void buildConfiguration(Table table) {
             super.buildConfiguration(table);
             table.background(Tex.paneLeft);
-            Seq<OverdriveConfig> configs = new Seq<>(3);
-            content.blocks().select(OverdriveProjector.class::isInstance).<OverdriveProjector>as().each(block -> {
-                configs.add(new OverdriveConfig(block, false, block.speedBoost, block.range));
-                if (block.hasBoost) configs.add(new OverdriveConfig(block, true, block.speedBoost + block.speedBoostPhase, block.range + block.phaseRangeBoost));
+
+            Seq<OverdriveConfig> configs = apply(new Seq<>(3), it -> {
+                content.blocks().select(OverdriveProjector.class::isInstance).<OverdriveProjector>as().each(block -> {
+                    it.add(new OverdriveConfig(block, false, block.speedBoost, block.range));
+                    if (block.hasBoost) it.add(new OverdriveConfig(block, true,
+                            block.speedBoost + block.speedBoostPhase,
+                            block.range + block.phaseRangeBoost));
+                });
+                if (sort == 1) it.sort(v -> v.speed);
+                else if (sort == 2) it.sort(v -> v.range);
             });
-            if (sort == 1) configs.sort(v -> v.speed);
-            else if (sort == 2) configs.sort(v -> v.range);
 
             Slider speedSlider = apply(new Slider(1, 4, 0.05f, false), it -> {
                 it.setValue(overdriveConfig.speed);
@@ -267,7 +276,6 @@ public class OverdriveSource extends SandboxBlock {
 
         private void sliderPack(Table table, Slider slider, String name, FloatT<String> getValue) {
             Label value = new Label("", Styles.outlineLabel);
-
             Runnable setText = () -> value.setText(getValue.get(slider.getValue()));
             slider.changed(setText);
             slider.released(setText);
@@ -284,7 +292,7 @@ public class OverdriveSource extends SandboxBlock {
             super.draw();
             if (!alwaysShowRange) {
                 if (Lod.l2) {
-                    Draw.color(baseColor, smoothEfficiency * Mathf.absin(Time.time, 50f / Mathf.PI2, 1) * 0.5f * Lod.alpha2);
+                    Draw.color(baseColor, smoothEfficiency * Mathf.absin(50f / Mathf.PI2, 1) * 0.5f * Lod.alpha2);
                     Draw.rect(regionTop, x, y);
                     Draw.alpha(Lod.alpha2);
                     TjDraw.overdrive(this, baseColor, phaseColor, smoothEfficiency);
@@ -294,7 +302,7 @@ public class OverdriveSource extends SandboxBlock {
                 Draw.alpha(1);
                 if (enabled) Draw.color(baseColor, phaseColor, Mathf.clamp(Math.abs(overdriveConfig.range - smoothRange) / 160));
                 else Draw.color(BlockStatus.logicDisable.color, baseColor, Mathf.clamp(smoothRange / overdriveConfig.range));
-                Fill.poly(x, y, 24, smoothRange, Time.time / 10);
+                Fill.poly(x, y, circleSizes, smoothRange, circleRot());
             }
             Draw.reset();
 
@@ -302,14 +310,14 @@ public class OverdriveSource extends SandboxBlock {
             Draw.z(Layer.overlayUI);
             indexer.eachBlock(this, configRange, OverdriveSource.this::selectBy,
                     other -> Drawf.selected(other, Tmp.c1.set(rainbow).a(Mathf.absin(4f, 1f))));
-            Drawf.dashCircle(x, y, configRange, rainbow);
+            TjDraw.lightPoly(x, y, circleSizes, configRange, rainbow, circleRot());
             Draw.reset();
         }
 
         @Override
         public void drawSelect() {
             indexer.eachBlock(this, overdriveConfig.range, OverdriveSource.this::selectBy, OverdriveSource.this::selectDraw);
-            Drawf.dashCircle(x, y, overdriveConfig.range, baseColor);
+            TjDraw.lightPoly(x, y, circleSizes, overdriveConfig.range, baseColor, circleRot());
         }
 
         @Override

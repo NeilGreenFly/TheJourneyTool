@@ -13,26 +13,23 @@ import mindustry.gen.Icon;
 import mindustry.graphics.Pal;
 import mindustry.type.Liquid;
 import mindustry.ui.Styles;
-import mindustry.ui.dialogs.BaseDialog;
 import mindustry.world.blocks.defense.turrets.ReloadTurret;
 import mindustry.world.meta.*;
-import tjTool.dialogs.UpdateDialog;
 import tjTool.world.consumers.MultiConsumer;
 
 import static arc.util.Strings.autoFixed;
 import static mindustry.gen.Tex.*;
 import static mindustry.world.meta.StatCat.*;
 import static mindustry.world.meta.StatValues.withTooltip;
+import static tjTool.dialogs.TjDialog.*;
 import static tjTool.world.Range.*;
 import static tjTool.widgets.TjTable.*;
-import static tjTool.world.LazyGetter.apply;
+import static tjTool.world.LazyGetter.*;
 
 public final class TjStat {
 
     public static final Stat config = new Stat("config", function);
     public static final Stat multiConsumersConfig = new Stat("config", crafting);
-
-    public static BaseDialog updateDialog = new UpdateDialog();
 
     public static StatValue acknowledgements(TextureRegion region) {
         return table -> {

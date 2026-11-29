@@ -28,10 +28,10 @@ public class BaseConsumer {
     }
 
     public void update(Building building) {
-        for (var v : input.liquids) building.liquids.remove(v.liquid, v.amount * building.edelta());
+        for (var it : input.liquids) building.liquids.remove(it.liquid, it.amount * building.edelta());
     }
 
     public void trigger(Building building) {
-        for (var v : input.items) building.items.remove(v.item, v.amount);
+        building.items.remove(input.items);
     }
 }
