@@ -167,8 +167,7 @@ public class MultiSorter extends TjBlock {
         }
 
         @Override
-        public void buildConfiguration(Table table) {
-            super.buildConfiguration(table);
+        public void buildConfigFrag(Table table) {
             leftList(table, t -> t.button(Icon.wrench, Styles.clearNonei, () -> configure(serialize(sortItem, !enabled))).tooltip("@table.toggle", true).size(uiSize));
             table.add(GridSelection.build(content.items(), () -> sortItem, item -> configure(serialize(item, enabled)), selectionRows, selectionColumns));
         }

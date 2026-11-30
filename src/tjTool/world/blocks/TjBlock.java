@@ -86,6 +86,8 @@ public abstract class TjBlock extends Block implements Bundle {
     }
 
     public abstract class BuildType extends Building {
+        private static Table currTable;
+
         @Override
         public void draw() {
             drawer.draw(this);
@@ -97,16 +99,22 @@ public abstract class TjBlock extends Block implements Bundle {
             drawer.drawLight(this);
         }
 
-        protected void rebuild(Table table) {
-            table.background(null).clear();
-            buildConfiguration(table);
-            table.pack();
+        protected final void rebuildConfigFrag() {
+            if (currTable == null) return;
+            currTable.background(null).clear();
+            currTable.reset();
+            buildConfiguration(currTable);
+            currTable.pack();
         }
+
+        /** @see BuildType#buildConfiguration(Table) */
+        public void buildConfigFrag(Table table) {}
 
         /** @see BlockConfigFragment#showConfig(Building) */
         @Override
-        public void buildConfiguration(Table table) {
-            table.reset();
+        public final void buildConfiguration(Table table) {
+            (currTable = table).reset();
+            buildConfigFrag(table);
         }
 
         @Override

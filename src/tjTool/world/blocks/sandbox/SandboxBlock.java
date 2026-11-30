@@ -78,8 +78,10 @@ public abstract class SandboxBlock extends TjBlock {
 
         public void drawSelecting() {
             if ((selectingDrawRadius = Mathf.lerpDelta(selectingDrawRadius, this == input ? 1f : -.1f, 0.1f)) > 0f) {
+                var z = Draw.z();
                 Draw.z(Layer.overlayUI);
                 TjDraw.lightPoly(x, y, 4, block.size * tilesize * selectingDrawRadius, team.color);
+                Draw.z(z);
             }
         }
 

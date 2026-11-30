@@ -82,8 +82,7 @@ public class Beacon extends SandboxBlock {
         }
 
         @Override
-        public void buildConfiguration(Table table) {
-            super.buildConfiguration(table);
+        public void buildConfigFrag(Table table) {
             layout.build(block, table.background(Tex.pane), false);
         }
 

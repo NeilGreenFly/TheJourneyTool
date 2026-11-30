@@ -73,7 +73,7 @@ public class AnvilCubeTest extends Anvil {
         }
 
         @Override
-        public void buildConfiguration(Table table) {
+        public void buildConfigFrag(Table table) {
             table.background(frame).table(t -> {
                 t.add("Stay tuned").row();
                 t.add("敬请期待").row();

@@ -354,20 +354,19 @@ public class DirSource extends BaseSource {
             };
         }
 
-        private Cell<ImageButton> rebuildButton(Table table, Table root) {
+        private Cell<ImageButton> rebuildButton(Table table) {
             return table.button(shown ? Icon.eyeSmall : Icon.eyeOffSmall, Styles.clearNonei, () -> {
                 shown = !shown;
-                rebuild(root);
+                rebuildConfigFrag();
             }).tooltip(shown ? "@table.shown" : "@table.unshown", true).size(uiSize);
         }
 
         @Override
-        public void buildConfiguration(Table table) {
+        public void buildConfigFrag(Table table) {
             if (targetBuild == null) return;
-            super.buildConfiguration(table);
             DynamicTable.set(table, targetBuild);
             if (!shown) {
-                leftList(table, t -> rebuildButton(t, table));
+                leftList(table, this::rebuildButton);
                 table.table(Tex.pane, this::content);
                 return;
             }
@@ -380,11 +379,11 @@ public class DirSource extends BaseSource {
                         }).tooltip("@info.title", true).size(uiSize).row();
                         list.button(Icon.wrench, Styles.clearNonei, () -> {
                             root.background(null).clear();
-                            leftList(root, t -> t.button(Icon.undo, Styles.clearNonei, () -> rebuild(root)).tooltip("@back", true).size(uiSize));
+                            leftList(root, t -> t.button(Icon.undo, Styles.clearNonei, this::rebuildConfigFrag).tooltip("@back", true).size(uiSize));
                             root.table(Tex.pane, t -> layout.build(block, t, false));
                             root.pack();
                         }).tooltip(getTarget(BaseTurret.class::isInstance) ? Core.bundle.format("table.change-turret", getTarget().size) : "...", true).size(uiSize).row();
-                        rebuildButton(list, root).row();
+                        rebuildButton(list).row();
                     }).padRight(8).top();
                     frame.image(new TextureRegion(getTarget().uiIcon)).tooltip(getTarget().localizedName, true).size(100f).pad(10f);
                     frame.image().color(Pal.gray).width(4).pad(-9, 8, -9, 8).growY();

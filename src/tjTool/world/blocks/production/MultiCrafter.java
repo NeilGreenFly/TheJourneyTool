@@ -254,16 +254,15 @@ public class MultiCrafter extends TjBlock {
             dumpOutputs();
         }
 
-        protected void addButton(Table root, Table table, TextureRegionDrawable icon, Boolp isChecked, Boolc setChecked) {
+        protected void addButton(Table table, TextureRegionDrawable icon, Boolp isChecked, Boolc setChecked) {
             table.add(lazyButton(icon, isChecked, v -> {
                 setChecked.get(v);
-                rebuild(root);
+                rebuildConfigFrag();
             }));
         }
 
         @Override
-        public void buildConfiguration(Table table) {
-            super.buildConfiguration(table);
+        public void buildConfigFrag(Table table) {
             var image = new Image(Tex.pane) { int c; };
             table.background(Tex.paneLeft);
             table.table(info -> {
@@ -272,9 +271,9 @@ public class MultiCrafter extends TjBlock {
                     ui.content.show(block);
                     Events.fire(new EventType.BlockInfoEvent());
                 });
-                addButton(table, info, Icon.power, () -> showConsPower, v -> showConsPower = v);
-                addButton(table, info, Icon.waves, () -> showConsHeat, v -> showConsHeat = v);
-                addButton(table, info, Icon.rightOpen, () -> showCraftTime, v -> showCraftTime = v);
+                addButton(info, Icon.power, () -> showConsPower, v -> showConsPower = v);
+                addButton(info, Icon.waves, () -> showConsHeat, v -> showConsHeat = v);
+                addButton(info, Icon.rightOpen, () -> showCraftTime, v -> showCraftTime = v);
             }).growX().padBottom(10).row();
             table.stack(
                     new Table(t -> t.add(image).growX().height(uiSize).padTop(!buttonDrop.getBool() ? uiSize * currentConsumer : 0)).top(),

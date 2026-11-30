@@ -9,166 +9,47 @@ import mindustry.graphics.Pal;
 import mindustry.ui.Styles;
 import mindustry.ui.dialogs.BaseDialog;
 import tjTool.core.TjBundle;
+import tjTool.world.Range;
 
+import static tjTool.TheJourney.theJourney;
 import static tjTool.widgets.TjTable.*;
 import static tjTool.world.LazyGetter.*;
 
-/**
- * 年久失修的更新公告...<p>
- * 能用就行吧, 反正修也不难修...
- */
 public class UpdateDialog extends BaseDialog {
-    public Table frame = new Table().top().left();
+    private final Table frame = new Table().top().left();
 
+    /**
+     * 其实我不太清楚怎么解析比较好, 目前尚且如此吧
+     */
     private void init() {
-        titleTable("v1.2.3 alpha", """
-            调整 >>
-            - v160
-            - 优化使用体验
-            - 现在 定向源 的配置面板会跟随绑定建筑
-            - 现在 定向源 取消开火不再判断建筑类型
-            修复 >>
-            - 修复 定向源 在放置后未正常清空配置的BUG
-            """, true);
-        titleTable("v1.2.2 alpha", """
-            新增 >>
-            - 现在 任意源 和 定向源 均可批量配置
-            - 现在 定向源 可以设置炮台攻击位置
-            """, true);
-        titleTable("v1.2.1 alpha", """
-            新增 & 修复 >>
-            - 完善 设置查看器 的相关功能
-            - 新增 海绵
-            - 修复所有具有朝向的建筑在构建时的绘制朝向
-            """, true);
-        titleTable("v1.2 alpha", """
-            [sky]>>所有沙盒建筑的功能均已趋于完善，已陆续修复、优化包括沙盒建筑、其他测试建筑等在内的各类问题，现在正式步入v1.2。由于高版本暂时没有破坏性更新，模组最低游戏版本暂不提升。现阶段仍然以完善和扩充功能、优化体验为主，更多更新敬请期待。[]
-            """, true);
-        titleTable("v1.1.7 alpha", """
-            新增 & 修复 >>
-            - 修复任意源对管道错误的输出物品
-            - 任意源新增独立输出配置
-            - 任意源 & 任意黑洞 现在可以覆盖流体元件
-            - 移除了任意源多余的介绍
-            - 为 StatusEffects.invincible 覆盖新的精灵(原为空)
-            - 超速源现在可以配置提速和范围
-            """);
-        titleTable("v1.1.7 alpha 其他部分", """
-            新增 >>
-            - 复合分类器
-            - 塑钢交叉器
-            - 定向流体路由器
-            - 流体装卸器
-            - 定向流体装卸器
-            - 修复墙
-            - 大型修复墙
-            - 联合墙 (未完成)
-            - [accent]复合工厂[]
-            - [magenta]锻星砧[] (未完成)
-            - [magenta]锻星砧接口占位符[] (未完成)
-            - [magenta]锻星砧增幅器[] (未完成)
-            """);
-        titleTable("v1.1.6", """
-            新增 >>
-            - 任意源 现在可以设置单位移动指令
-            - 定向源 部分消耗添加数量显示
-            - 新增 任意黑洞
-            """);
-        titleTable("v1.1.5", """
-            调整 >>
-            - v159.2
-            新增 >>
-            - 护盾源
-            - 基岩
-            - 信标 (仅装饰, 无功能, 不能保存配置)
-            - 弹药源 更名为 定向源
-                功能优化和扩展
-            - 任意源 现在可以生成单位
-            """);
-        titleTable("v1.1.4", """
-            回退 >>
-            - 弹药源 因UI缺陷和严重崩溃等问题回退至上一版本
-            新增 >>
-            - 任意源 现在可以输出载荷
-            """);
-        titleTable("v1.1.3", """
-            新增 >>
-            - 弹药源 现在可以切换同尺寸的炮台类型
-            """);
-        titleTable("v1.1.2", """
-            调整 >>
-            - v157
-            - 太阳能源 精灵微调
-            - 弹药源
-                现在不可被快捷旋转
-                更新逻辑优化
-                配置面板全面重构
-                炮台和选项的角标分离绘制
-            """);
-        titleTable("v1.1.1", """
-            新增 >>
-            - 为 StatusEffects.none 覆盖新的精灵(原为空)
-            - 为 太阳能源 添加无缝瓦片精灵
-            - 新增更新日志
-            覆盖 >>
-            - 为 emanate(发散) 添加更多part
-            - 为 逻辑显示单元 启用矩形放置
-            """);
-        titleTable("v1.1", """
-            调整 >>
-            - 完善语言包, 现已覆盖简体中文和英文
-            - 完善建筑介绍
-            修复 >>
-            - 修复弹药源跨队伍供弹的BUG
-            """);
-        titleTable("v1.0.3", """
-            调整 >>
-            - 降低了 弹药源 的放置优先级
-            """);
-        titleTable("v1.0.2", """
-            新增 >>
-            - 新增 修理源 和 再生源
-            - 弹药源 现在可以一键选择效率最高的液体和超速倍率
-            调整 >>
-            - 超速源 贴图重绘
-            修复 >>
-            - 弹药源 现在可以将超速图层绘制在合适的图层
-            - 弹药源 现在消耗栏已不再可以被点击
-            """);
-        titleTable("v1.0.1", """
-            新增 >>
-            - 弹药源 添加超速配置
-            修复 >>
-            - 弹药源 现已兼容多人模式
-            - 弹药源 现在复制可以保留配置
-            - 紧急修复 弹药源 因索引越界导致的崩溃
-            """);
-        titleTable("v1.0", """
-            新增 >>
-            - 添加了4个便于沙盒测试的方块
-            - 当 任意源 与炮台相邻时警告
-            修复 >>
-            - 修复 弹药源 因索引越界导致的崩溃
-            """);
+        String open = "<open>";
+        Range.forEach(theJourney.root.child("log").child("update.txt").readString().split("(?m)^## "), it -> {
+            if (it.isBlank()) return;
+            int ln = it.indexOf('\n');
+            if (ln < 0) return;
+            String title = it.substring(0, ln).trim();
+            String content = it.substring(ln + 1).trim();
+            if (content.startsWith(open)) entry(title, content.substring(open.length()).trim(), true);
+            else entry(title, content, false);
+        });
     }
 
     public UpdateDialog() {
         super(TjBundle.getThis("saying"));
+        addCloseButton();
         cont.table(table -> {
             // table.button("=", SettingsViewerDialog::show).row();
             table.button("-", DebugDialog::show).row();
         }).top().get().color.a(0.2f); // debug
         init();
         cont.table(table -> {
-            table.add("更新日志").growX().left().color(Pal.accent).row();
-            table.image().height(4).color(Pal.accent).growX().pad(5).padLeft(0).padRight(0).row();
+            titleRow(table, "更新日志");
             table.add(apply(new ScrollPane(frame, Styles.smallPane), panel -> {
                 panel.setScrollingDisabled(true, false);
                 panel.setOverscroll(false, false);
                 panel.exited(() -> clearScrollFocus(panel));
             })).grow().row();
-            table.add("彩蛋").growX().left().color(Pal.accent).row();
-            table.image().height(3).color(Pal.accent).growX().pad(5).padLeft(0).padRight(0).row();
+            titleRow(table, "彩蛋");
             // Note 外边必须套一层 Table, 否则在展开 Collapser 超出屏幕导致 ScrollPane 启用滑块后, FLabel 会变回白色, 原因不明.
             // Note 好我找到原因了, 是 .growX() 导致的, 这里不可以使用 grow 方法.
             table.add(new FLabel("""
@@ -179,15 +60,15 @@ public class UpdateDialog extends BaseDialog {
                 关注 Neil 谢谢喵\
                 {/rainbow}""")).left().pad(8).row();
         }).growY().width(600);
-        addCloseButton();
     }
 
-    public void titleTable(String title, String content) {
-        titleTable(title, content, false);
+    private void titleRow(Table table, String title) {
+        table.add(title).color(Pal.accent).growX().left().row();
+        table.image().color(Pal.accent).height(4).growX().padTop(5).padBottom(5).row();
     }
 
-    public void titleTable(String title, String content, boolean open) {
-        var button = apply(new ImageButton(Styles.emptyi), it -> {
+    private void entry(String title, String content, boolean open) {
+        var button = apply(new ImageButton(Icon.none, Styles.emptyi), it -> {
             it.setChecked(open);
             let(it.getStyle(), style -> {
                 style.imageUpColor = Pal.gray;
@@ -200,6 +81,7 @@ public class UpdateDialog extends BaseDialog {
             top.image().color(Pal.gray).height(4).growX().pad(5);
             top.add(button).size(iconSize).padRight(10).row();
         }).growX().row();
-        frame.collapser(it -> it.left().labelWrap("[lightgray]" + content).growX(), button::isChecked).growX().pad(4, 20, 0, 20).row();
+        frame.collapser(it -> it.left().labelWrap("[lightgray]" + content).growX().padBottom(10),
+                button::isChecked).growX().pad(4, 20, 0, 20).row();
     }
 }

@@ -181,8 +181,7 @@ public class OverdriveSource extends SandboxBlock {
         }
 
         @Override
-        public void buildConfiguration(Table table) {
-            super.buildConfiguration(table);
+        public void buildConfigFrag(Table table) {
             table.background(Tex.paneLeft);
 
             Seq<OverdriveConfig> configs = apply(new Seq<>(3), it -> {
@@ -255,7 +254,7 @@ public class OverdriveSource extends SandboxBlock {
                         .changed(() -> speedSlider.setValue(current.speed)));
                 t.add(lazyButton(Icon.tag, Icon.tags, () -> sort == 1, v -> {
                     sort = v ? 1 : 0;
-                    rebuild(table);
+                    rebuildConfigFrag();
                 })).size(uiSize).tooltip(atKey("sort-by-speed"), true);
                 t.row().image(Icon.resize);
                 configs.each(current -> t.add(lazyButton(
@@ -265,7 +264,7 @@ public class OverdriveSource extends SandboxBlock {
                         .changed(() -> rangeSlider.setValue(current.range)));
                 t.add(lazyButton(Icon.tag, Icon.tags, () -> sort == 2, v -> {
                     sort = v ? 2 : 0;
-                    rebuild(table);
+                    rebuildConfigFrag();
                 })).size(uiSize).tooltip(atKey("sort-by-range"), true);
             }).row();
             table.table(t -> {

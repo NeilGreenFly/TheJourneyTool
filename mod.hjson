@@ -9,5 +9,5 @@ repo: "NeilGreenFly/TheJourneyTool"
 main: "tjTool.TheJourney"
 java: true
 
-version: "1.2.3-alpha"
+version: "1.2.3.1-alpha"
 minGameVersion: "160"
