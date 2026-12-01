@@ -1,29 +1,21 @@
 package tjTool.world.blocks.sandbox;
 
 import arc.Core;
-import arc.flabel.FLabel;
-import arc.func.Boolc;
-import arc.func.Boolp;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.TextureRegion;
-import arc.math.Mathf;
-import arc.math.geom.Vec2;
+import arc.scene.style.Drawable;
 import arc.scene.style.TextureRegionDrawable;
 import arc.scene.ui.layout.Table;
 import arc.util.Eachable;
-import arc.util.Nullable;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
 import mindustry.content.Blocks;
 import mindustry.content.Fx;
 import mindustry.entities.Units;
 import mindustry.entities.units.BuildPlan;
-import mindustry.gen.Building;
 import mindustry.gen.Icon;
 import mindustry.gen.Tex;
-import mindustry.graphics.Pal;
 import mindustry.io.TypeIO;
-import mindustry.type.Item;
 import mindustry.type.UnitType;
 import mindustry.ui.Styles;
 import mindustry.world.Block;
@@ -31,12 +23,9 @@ import mindustry.world.blocks.defense.BuildTurret;
 import mindustry.world.blocks.defense.turrets.BaseTurret;
 import mindustry.world.meta.BlockGroup;
 
-import java.util.Arrays;
-
 import static mindustry.Vars.*;
 import static mindustry.graphics.Layer.*;
 import static tjTool.widgets.TjTable.*;
-import static tjTool.core.TjVars.*;
 import static tjTool.world.LazyButton.*;
 import static tjTool.world.LazyGetter.*;
 
@@ -50,6 +39,14 @@ import static tjTool.world.LazyGetter.*;
  * 不过如今我们决定将弹药源更名为定向源, 并进一步完善其功能, 使其逐渐成为任意源的下位替代, 这或许会是一个还算不错的分支.
  */
 public class AnySource extends BaseSource {
+    public static final int tagNone = 0;
+    public static final int tagAll = 31;
+    public static final int tagItem = 1;
+    public static final int tagLiquid = 2;
+    public static final int tagPower = 4;
+    public static final int tagPayload = 8;
+    public static final int tagHeat = 16;
+
     public TextureRegion regionDisabled;
     public TextureRegion regionError;
 
@@ -59,22 +56,20 @@ public class AnySource extends BaseSource {
         hasLiquids = true;
         outputsLiquid = true;
         liquidCapacity = 1f;
-        commandable = true;
     }
 
     @Override
     protected void config() {
-        config(boolean[].class, (BuildType build, boolean[] v) -> {
+        super.config();
+        config(boolean[].class, (BuildType build, boolean[] v) -> { // TODO @历史遗留
             if (v.length != 5) return;
-            build.outputItem = v[0];
-            build.outputLiquid = v[1];
-            build.outputPower = v[2];
-            build.outputHeat = v[3];
-            build.outputPayload = v[4];
+            build.setBits(tagItem, v[0]);
+            build.setBits(tagLiquid, v[1]);
+            build.setBits(tagPower, v[2]);
+            build.setBits(tagHeat, v[3]);
+            build.setBits(tagPayload, v[4]);
         });
-        config(Integer.class, (BuildType build, Integer v) -> {
-            if (v == 2) build.commandPos = null;
-        });
+        config(Integer.class, (BuildType build, Integer v) -> build.bits = v);
         config(UnitType.class, (BuildType build, UnitType v) -> {
             lastConfig = null;
             if (v.useUnitCap && build.team.data().countType(v) >= Units.getCap(build.team)) {
@@ -95,8 +90,8 @@ public class AnySource extends BaseSource {
 
     @Override
     public void drawPlanRegion(BuildPlan plan, Eachable<BuildPlan> list) {
-        if (plan.config instanceof boolean[] config)
-            Draw.rect(config[0] || config[1] || config[2] || config[3] || config[4] ? region : regionDisabled, plan.drawx(), plan.drawy());
+        if (plan.config instanceof Integer config)
+            Draw.rect(config > 0 ? region : regionDisabled, plan.drawx(), plan.drawy());
         else Draw.rect(region, plan.drawx(), plan.drawy());
     }
 
@@ -120,44 +115,21 @@ public class AnySource extends BaseSource {
     }
 
     public class BuildType extends BaseSource.BuildType {
-        public boolean outputItem = true;
-        public boolean outputLiquid = true;
-        public boolean outputPower = true;
-        public boolean outputPayload = true;
-        public boolean outputHeat = true;
-        // public float outputOverdrive;
-
+        public int bits = tagAll;
         private boolean shouldUpdate;
-        public @Nullable Vec2 commandPos;
-        private boolean handle;
         private boolean warning;
-        public boolean error;
-        private String exception = """
-                如果您重启过游戏, 在提交日志前请复现一次该异常,
-                否则开发者将不会知道这是由什么导致的...
-                因为在重启游戏后日志会被清空并重写, 如果您直接
-                发送这个毫无意义的日志, 没有谁能够帮得了您, 先生.
-                
-                如果您看到了这段文本, 那么您大概率需要按照上述做一遍.
-                但是不排除您可能只是重启了存档, 在日志未被清空的情况下
-                您当然可以继续提交. 这是被容许的.
-                """;
         public Layout layout = new Layout(this).with(
                 new Page(Icon.wrench).with(new EmptyContent<>(table -> {
                     table.table(it -> {
                         it.defaults().pad(5);
-                        addButton(it, Icon.box, () -> outputItem, v -> outputItem = v, Blocks.itemSource);
-                        addButton(it, Icon.liquid, () -> outputLiquid, v -> outputLiquid = v, Blocks.liquidSource);
-                        addButton(it, Icon.power, () -> outputPower, v -> outputPower = v, Blocks.powerSource);
-                        addButton(it, Icon.waves, () -> outputHeat, v -> outputHeat = v, Blocks.heatSource);
-                        addButton(it, Icon.units, () -> outputPayload, v -> outputPayload = v, Blocks.payloadSource);
-                        it.button(Icon.logic, Styles.clearNonei, () -> {
-                            boolean[] config = (boolean[]) config();
-                            Arrays.fill(config, !getStatus());
-                            configAll(config);
-                        }).size(uiSize).tooltip("@addall", true);
+                        addButton(it, Icon.box, tagItem, Blocks.itemSource);
+                        addButton(it, Icon.liquid, tagLiquid, Blocks.liquidSource);
+                        addButton(it, Icon.power, tagPower, Blocks.powerSource);
+                        addButton(it, Icon.waves, tagHeat, Blocks.heatSource);
+                        addButton(it, Icon.units, tagPayload, Blocks.payloadSource);
+                        it.button(Icon.logic, Styles.clearNonei, () -> configAll(bits != tagAll ? tagAll : tagNone)).size(uiSize).tooltip("@addall", true);
                     }).row();
-                    table.add(lazyButton(Icon.cancel, () -> true, ignore -> configAll(2))).size(uiSize)
+                    table.add(lazyButton(Icon.cancel, () -> true, ignore -> configAll(Blocks.air))).size(uiSize)
                             .tooltip("@stance.stop", true).pad(5).right().visible(() -> commandPos != null);
                 })),
                 new Page(Icon.units).with(
@@ -165,15 +137,24 @@ public class AnySource extends BaseSource {
                         Selection.unlockableContent(content.units().select(BaseSource::canProduce)::as, () -> null))
         );
 
-        private void addButton(Table table, TextureRegionDrawable icon, Boolp isChecked, Boolc changed, Block block) {
-            table.add(lazyButton(icon, isChecked, v -> configAll(() -> changed.get(v)))).size(uiSize).tooltip(tip -> {
+        private void addButton(Table table, TextureRegionDrawable icon, int tag, Block block) {
+            table.add(lazyButton(icon, () -> getBits(tag), v -> configAll(() -> setBits(tag, v)))).size(uiSize).tooltip(tip -> {
                 tip.background(Tex.paneLeft).image(block.uiIcon).size(iconSize).padLeft(5).padRight(10);
-                tip.label(() -> block.localizedName + "    " + Core.bundle.get(isChecked.get() ? "mod.enabled" : "mod.disabled") + "[]\n" + block.description);
+                tip.label(() -> block.localizedName + "    " + Core.bundle.get(getBits(tag) ? "mod.enabled" : "mod.disabled") + "[]\n" + block.description);
             });
         }
 
+        public boolean getBits(int tag) {
+            return (bits & tag) > 0;
+        }
+
+        public void setBits(int tag, boolean enable) {
+            if (enable) bits |= tag;
+            else bits &= ~tag;
+        }
+
         public boolean getStatus() {
-            return enabled && (outputItem || outputLiquid || outputPower || outputHeat || outputPayload);
+            return enabled && getBits(tagAll);
         }
 
         @Override
@@ -194,34 +175,24 @@ public class AnySource extends BaseSource {
         }
 
         @Override
-        public void updateTile() {
-            if (!error && getStatus()) super.updateTile();
-            else if (error && Mathf.chanceDelta(0.03)) {
-                Fx.regenSuppressParticle.at(x + Mathf.range(block.size * halfSize - 1f), y + Mathf.range(block.size * tilesize / 2f - 1f), Pal.remove);
-            }
-        }
-
-        @Override
         public void tryUpdateTile() {
-            if (!shouldUpdate) return;
-            if (outputItem) content.items().each(item -> {
-                handle = true;
-                for (int i = 10; i-- > 0 && handle;) offload(item);
-            });
-            if (outputLiquid) content.liquids().each(liquid -> {
-                liquids.set(liquid, 1000000f);
-                dumpLiquid(liquid);
-            });
-            liquids.clear();
+            if (!(shouldUpdate && getStatus())) return;
+            // 或许我并不需要这个...但是对于传送带这类具有缓动处理的却需要
+            if (getBits(tagItem)) content.items().each(this::offload);
+            if (getBits(tagLiquid)) {
+                content.liquids().each(liquid -> liquids.set(liquid, outputCount));
+                dumpLiquid();
+                liquids.clear();
+            }
             proximity.each(this::checkBuild, other -> {
-                if (outputItem && other.block.hasItems) content.items().each(
+                if (getBits(tagItem) && other.block.hasItems) content.items().each(
                         item -> other.acceptItem(this, item),
-                        item -> other.handleStack(item, other.acceptStack(item, 1000000, this), this));
+                        item -> other.handleStack(item, other.acceptStack(item, outputCount, this), this));
                 // 这部分通常是不安全的, 以及液体的交互方式与物品略有不同, 因此这个处理并不重要.
                 // if (outputLiquid && other.block.hasLiquids) content.liquids().each(
                 //         liquid -> other.acceptLiquid(this, liquid),
                 //         liquid -> other.liquids.set(liquid, Math.max(other.block.liquidCapacity, other.liquids.get(liquid))));
-                if (!outputPayload) return;
+                if (!getBits(tagPayload)) return;
                 if (other.block.acceptsPayload) content.blocks().each(BaseSource::canProduce,
                         v -> payloadPool(v, team, BaseSource.dumpPayload(this, other)));
                 if (other.block.acceptsUnitPayloads) content.units().each(BaseSource::canProduce,
@@ -231,88 +202,54 @@ public class AnySource extends BaseSource {
 
         @Override
         protected void catchUpdateTile(Exception e) {
-            exception = e.getClass().getName();
-            error = true;
+            super.catchUpdateTile(e);
             configured(null, config());
         }
 
         @Override
         public float getPowerProduction() {
-            return outputPower ? super.getPowerProduction() : 0;
+            return getBits(tagPower) ? super.getPowerProduction() : 0;
         }
 
         @Override
         public float heat() {
-            return outputHeat ? super.heat() : 0;
+            return getBits(tagHeat) ? super.heat() : 0;
         }
 
         @Override
         public void buildConfigFrag(Table table) {
-            if (!error) {
-                table.table(Tex.pane, frame -> layout.build(block, frame, false));
-                return;
-            }
-            table.background(Tex.pane);
-            table.add(apply(new FLabel("{gradient=e55454;f59f9f;;2}" + exception + " >>>"), FLabel::skipToTheEnd)).growX().left().row();
-            table.image().color(Pal.remove).height(4).growX().padTop(5).padBottom(5).row();
-            table.label(() -> """
-                    这里似乎出现了异常...
-                    您可以将 last_log.txt 发送给模组开发者,
-                    也可以附带当前游戏内截图, 他们或许知道该怎么做.
-
-                    但请不要仅将此界面截图发送!
-                    开发者需要的是日志而不是一段文本!""").color(Pal.remove).growX().left();
+            if (error) return;
+            table.table(Tex.pane, frame -> layout.build(block, frame, false));
         }
 
         @Override
         public void displayConsumption(Table table) {
             table.background(Tex.scroll).left().defaults().size(iconSize).padRight(5);
-            table.image(Icon.box).update(v -> v.color.set(validDarkGray(outputItem)));
-            table.image(Icon.liquid).update(v -> v.color.set(validDarkGray(outputLiquid)));
-            table.image(Icon.power).update(v -> v.color.set(validDarkGray(outputPower)));
-            table.image(Icon.waves).update(v -> v.color.set(validDarkGray(outputHeat)));
-            table.image(Icon.units).update(v -> v.color.set(validDarkGray(outputPayload)));
+            displayConsumption(table, Icon.box, tagItem);
+            displayConsumption(table, Icon.liquid, tagLiquid);
+            displayConsumption(table, Icon.power, tagPower);
+            displayConsumption(table, Icon.waves, tagHeat);
+            displayConsumption(table, Icon.units, tagPayload);
         }
 
-        @Override
-        public void onCommand(Vec2 target) {
-            commandPos = target;
-        }
-
-        @Override
-        public Vec2 getCommandPosition() {
-            return commandPos;
-        }
-
-        @Override
-        public void handleItem(Building source, Item item) {
-            handle = false;
+        private void displayConsumption(Table table, Drawable icon, int tag) {
+            table.image(icon).update(v -> v.color.set(validDarkGray(getBits(tag))));
         }
 
         @Override
         public Object config() {
-            if (error) return new boolean[5];
-            return new boolean[]{
-                    outputItem,
-                    outputLiquid,
-                    outputPower,
-                    outputHeat,
-                    outputPayload};
+            return !error ? bits : tagNone;
         }
 
         @Override
         public byte version() {
-            return 2;
+            return 3;
         }
 
         @Override
         public void write(Writes write) {
             super.write(write);
-            write.bool(outputItem);
-            write.bool(outputLiquid);
-            write.bool(outputPower);
-            write.bool(outputHeat);
-            write.bool(outputPayload);
+            write.i(bits);
             TypeIO.writeVecNullable(write, commandPos);
         }
 
@@ -325,11 +262,14 @@ public class AnySource extends BaseSource {
                 read.i(); // status
                 commandPos = TypeIO.readVecNullable(read);
             } else if (revision == 2) {
-                outputItem = read.bool();
-                outputLiquid = read.bool();
-                outputPower = read.bool();
-                outputHeat = read.bool();
-                outputPayload = read.bool();
+                setBits(tagItem, read.bool());
+                setBits(tagLiquid, read.bool());
+                setBits(tagPower, read.bool());
+                setBits(tagHeat, read.bool());
+                setBits(tagPayload, read.bool());
+                commandPos = TypeIO.readVecNullable(read);
+            } else if (revision == 3) {
+                bits = read.i();
                 commandPos = TypeIO.readVecNullable(read);
             }
         }

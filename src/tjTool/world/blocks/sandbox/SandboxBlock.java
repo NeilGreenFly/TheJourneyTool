@@ -21,6 +21,7 @@ import static mindustry.Vars.tilesize;
 
 public abstract class SandboxBlock extends TjBlock {
     public static Building input;
+    public static int outputCount = 1000000;
 
     public boolean drawProximity = false;
     public boolean drawSelecting = true;

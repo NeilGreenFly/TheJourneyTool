@@ -42,7 +42,7 @@ import mindustry.world.blocks.defense.turrets.*;
 import mindustry.world.consumers.*;
 import mindustry.world.draw.*;
 import mindustry.world.modules.*;
-import tjTool.core.*;
+import tjTool.core.TjStat;
 import tjTool.widgets.DynamicTable;
 import tjTool.world.graphics.*;
 
@@ -62,7 +62,6 @@ public class DirSource extends BaseSource {
     public DirSource(String name) {
         super(name);
         rotate = true;
-        commandable = true;
     }
 
     @Override
@@ -72,6 +71,7 @@ public class DirSource extends BaseSource {
 
     @Override
     protected void config() {
+        super.config();
         config(4, (BuildType build, String[] arr) -> {
             if (!build.getTarget(it -> it.id == Strings.parseInt(arr[0]))) return;
             int id = Strings.parseInt(arr[1]);
@@ -79,22 +79,6 @@ public class DirSource extends BaseSource {
             build.coolant = content.liquid(Strings.parseInt(arr[2]));
             build.overdrive = Strings.parseInt(arr[3]);
             build.onConfig(build.ammo == null);
-        });
-        config(Block.class, (BuildType build, Block v) -> {
-            lastConfig = null;
-            if (v.isAir()) {
-                build.commandPos = null;
-                if (build.targetBuild instanceof Turret.TurretBuild it)
-                    it.logicControlTime = 0;
-                return;
-            }
-            if (!(build.targetBuild instanceof BaseTurret.BaseTurretBuild it)) return;
-            InputHandler.unitClear(it instanceof ControlBlock controlBlock ? controlBlock.unit().getPlayer() : null);
-            float rotation = it.rotation;
-            it.tile.setBlock(v, build.team);
-            it = (BaseTurret.BaseTurretBuild) build.targetBuild;
-            it.rotation = rotation;
-            it.block.placeEffect.at(it, it.block.size);
         });
     }
 
@@ -122,7 +106,6 @@ public class DirSource extends BaseSource {
         public @Nullable Building targetBuild = null;
         public @Nullable UnlockableContent ammo = null;
         public @Nullable Liquid coolant = null;
-        public @Nullable Vec2 commandPos;
         public int overdrive = -1;
         public float heat;
         private float length;
@@ -237,7 +220,7 @@ public class DirSource extends BaseSource {
 
         public void dumpTo(Building to, Item it) {
             if (to.acceptItem(this, it))
-                to.handleStack(it, to.acceptStack(it, 1000000, this), this);
+                to.handleStack(it, to.acceptStack(it, outputCount, this), this);
         }
 
         public void dumpTo(Building to, Liquid it) {
@@ -251,7 +234,7 @@ public class DirSource extends BaseSource {
         }
 
         @Override
-        public void updateTile() {
+        protected void tryUpdateTile() {
             heat = Mathf.lerpDelta(heat, Mathf.num(overdrive > -1), 0.08f);
             if (targetBuild == null) return;
 
@@ -400,12 +383,7 @@ public class DirSource extends BaseSource {
         @Override
         public void onCommand(Vec2 target) {
             if (checkBuild(targetBuild) && targetBuild instanceof BaseTurret.BaseTurretBuild)
-                commandPos = target;
-        }
-
-        @Override
-        public Vec2 getCommandPosition() {
-            return commandPos;
+                super.onCommand(target);
         }
 
         @Override
@@ -421,6 +399,24 @@ public class DirSource extends BaseSource {
         @Override
         public float heat() {
             return checkBuild(targetBuild) ? super.heat() : 0;
+        }
+
+        @Override
+        public void configAir() {
+            super.configAir();
+            if (targetBuild instanceof Turret.TurretBuild it)
+                it.logicControlTime = 0;
+        }
+
+        @Override
+        public void configNotAir(Block notAir) {
+            if (!(targetBuild instanceof BaseTurret.BaseTurretBuild it)) return;
+            InputHandler.unitClear(it instanceof ControlBlock controlBlock ? controlBlock.unit().getPlayer() : null);
+            float rotation = it.rotation;
+            it.tile.setBlock(notAir, team);
+            it = (BaseTurret.BaseTurretBuild) targetBuild;
+            it.rotation = rotation;
+            it.block.placeEffect.at(it, it.block.size);
         }
 
         @Override

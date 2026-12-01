@@ -16,6 +16,7 @@ import static mindustry.world.blocks.power.PowerNode.makeBatteryBalance;
 import static mindustry.world.blocks.power.PowerNode.makePowerBalance;
 import static tjTool.world.AutoTile.*;
 import static tjTool.world.LazyGetter.*;
+import static tjTool.world.blocks.sandbox.SandboxBlock.outputCount;
 
 public class SolarSource extends SolarGenerator {
     TextureRegion[] regions;
@@ -28,7 +29,7 @@ public class SolarSource extends SolarGenerator {
         placeableLiquid = true;
         alwaysUnlocked = true;
         allowRectanglePlacement = true;
-        powerProduction = 1000000f / 60f;
+        powerProduction = outputCount / 60f;
     }
 
     @Override

@@ -13,7 +13,7 @@ public class AnyVoid extends SandboxBlock {
         super(name);
         acceptsItems = true;
         hasLiquids = true;
-        liquidCapacity = 1000000f;
+        liquidCapacity = outputCount;
         group = BlockGroup.transportation;
     }
 
