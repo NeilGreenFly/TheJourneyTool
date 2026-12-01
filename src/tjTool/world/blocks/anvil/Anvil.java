@@ -29,10 +29,10 @@ import tjTool.world.graphics.TjColor;
 
 import static arc.math.geom.Geometry.d8edge;
 import static mindustry.Vars.*;
-import static tjTool.world.graphics.TjDraw.beacon;
 import static tjTool.widgets.TjTable.uiSize;
 import static tjTool.world.LazyGetter.w;
 import static tjTool.world.graphics.AnvilRingRender.*;
+import static tjTool.world.graphics.TjDraw.beacon;
 
 // 困困...睡觉觉喵...
 public class Anvil extends TjBlock {

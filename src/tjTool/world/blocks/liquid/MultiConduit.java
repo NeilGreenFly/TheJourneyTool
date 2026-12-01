@@ -22,9 +22,9 @@ import tjTool.world.blocks.TjBlock;
 import static arc.math.geom.Geometry.d4;
 import static mindustry.Vars.tilesize;
 import static mindustry.Vars.world;
-import static tjTool.world.graphics.TjDraw.*;
 import static tjTool.core.TjVars.halfSize;
 import static tjTool.world.AutoTile.atlasRegions;
+import static tjTool.world.graphics.TjDraw.*;
 
 // 没做完
 // TODO Maybe we need MultiLiquidModule.

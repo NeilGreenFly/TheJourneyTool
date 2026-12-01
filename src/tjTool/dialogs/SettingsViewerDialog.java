@@ -87,7 +87,8 @@ public class SettingsViewerDialog {
         arcSeq = preArc.keys.map(SettingEntry::new);
         defaultSeq = preDef.keys.map(SettingEntry::new);
 
-        modSeq.add(apply(new ModEntry("[accent]<[]MINDUSTRY[accent]>[]"), it -> {
+        modSeq.add(apply(new ModEntry("MINDUSTRY"), it -> {
+            it.displayName = "[accent]<[]" + it.displayName + "[accent]>[]";
             Boolf2<KeyPreEntry, Boolf2<String, String>> has = (pre, findBy) -> {
                 if (findBy.get(pre.key, tmp)) return true;
                 UnlockableContent find = content.blocks().find(c -> findBy.get(pre.key, c.name));
@@ -112,7 +113,8 @@ public class SettingsViewerDialog {
             });
         }));
 
-        modSeq.add(apply(new ModEntry("[coral]<[] null [coral]>[]"), it -> {
+        modSeq.add(apply(new ModEntry("null"), it -> {
+            it.displayName = "[coral]<[] " + it.displayName + " [coral]>[]";
             preReq.keys.each(pre -> !pre.ign, pre -> it.req.add(new OtherEntry(pre)));
             preUnlocked.keys.each(pre -> !pre.ign, pre -> it.unlocked.add(new OtherEntry(pre)));
         }));

@@ -16,12 +16,12 @@ import mindustry.type.Item;
 import mindustry.type.Liquid;
 import mindustry.type.UnitType;
 import mindustry.world.Block;
-import tjTool.core.*;
+import tjTool.core.TjEffect;
 import tjTool.world.graphics.TjDraw;
 
 import static mindustry.Vars.*;
-import static tjTool.widgets.TjTable.*;
 import static tjTool.core.TjVars.*;
+import static tjTool.widgets.TjTable.*;
 import static tjTool.world.LazyGetter.*;
 import static tjTool.world.Range.*;
 

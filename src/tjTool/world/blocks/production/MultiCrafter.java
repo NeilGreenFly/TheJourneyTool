@@ -37,7 +37,7 @@ import tjTool.widgets.TjBar;
 import tjTool.world.blocks.TjBlock;
 import tjTool.world.consumers.*;
 
-import static arc.util.Strings.*;
+import static arc.util.Strings.autoFixed;
 import static mindustry.Vars.*;
 import static mindustry.world.meta.StatValues.withTooltip;
 import static tjTool.core.TjStat.multiConsumersConfig;

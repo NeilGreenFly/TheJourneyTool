@@ -10,7 +10,7 @@ import mindustry.world.Tile;
 import mindustry.world.blocks.defense.Wall;
 import tjTool.world.AutoTile;
 
-import static arc.Core.*;
+import static arc.Core.atlas;
 import static arc.math.geom.Geometry.d8;
 import static mindustry.Vars.tilesize;
 import static mindustry.Vars.world;

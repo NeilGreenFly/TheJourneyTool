@@ -10,9 +10,9 @@ import tjTool.core.TjCube;
 
 import static tjTool.content.TjEvents.update;
 import static tjTool.core.TjCube.*;
-import static tjTool.world.graphics.TjDraw.beacon;
-import static tjTool.world.Range.*;
 import static tjTool.widgets.TjDrawable.frame;
+import static tjTool.world.Range.*;
+import static tjTool.world.graphics.TjDraw.*;
 
 @SuppressWarnings("unused")
 public class AnvilCubeTest extends Anvil {

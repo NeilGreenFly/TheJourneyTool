@@ -29,15 +29,15 @@ import mindustry.ui.Styles;
 import mindustry.world.blocks.defense.OverdriveProjector;
 import mindustry.world.meta.*;
 import tjTool.func.FloatT;
-import tjTool.world.graphics.TjDraw;
 import tjTool.world.graphics.TjColor;
+import tjTool.world.graphics.TjDraw;
 
 import static mindustry.Vars.*;
 import static tjTool.core.TjVars.*;
-import static tjTool.world.LazyButton.*;
-import static tjTool.world.graphics.TjDraw.rainbow;
 import static tjTool.widgets.TjTable.*;
+import static tjTool.world.LazyButton.*;
 import static tjTool.world.LazyGetter.*;
+import static tjTool.world.graphics.TjDraw.rainbow;
 
 /**
  * @see OverdriveProjector.OverdriveBuild

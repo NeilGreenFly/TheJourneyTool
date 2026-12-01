@@ -16,8 +16,8 @@ import tjTool.world.graphics.TjColor;
 
 import static arc.math.Angles.randLenVectors;
 import static mindustry.Vars.state;
-import static tjTool.world.graphics.TjDraw.beacon;
 import static tjTool.widgets.TjDrawable.frame;
+import static tjTool.world.graphics.TjDraw.beacon;
 
 public abstract class AnvilAddon extends TjBlock {
     public static Effect anvilEffect = new Effect(240, e -> randLenVectors(e.id, 2, e.finpow() * 20, (x, y) -> {

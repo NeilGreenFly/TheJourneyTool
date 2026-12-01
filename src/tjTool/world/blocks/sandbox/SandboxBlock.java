@@ -1,21 +1,23 @@
 package tjTool.world.blocks.sandbox;
 
 import arc.Core;
-import arc.graphics.g2d.*;
+import arc.graphics.g2d.Draw;
+import arc.graphics.g2d.TextureRegion;
 import arc.math.Mathf;
 import mindustry.Vars;
 import mindustry.gen.Building;
 import mindustry.gen.Teamc;
-import mindustry.graphics.*;
+import mindustry.graphics.Drawf;
+import mindustry.graphics.Layer;
 import mindustry.type.Item;
 import mindustry.type.Liquid;
 import mindustry.world.meta.Env;
-import tjTool.core.*;
+import tjTool.core.TjStat;
 import tjTool.widgets.TjBar;
 import tjTool.world.blocks.TjBlock;
 import tjTool.world.graphics.TjDraw;
 
-import static mindustry.Vars.*;
+import static mindustry.Vars.tilesize;
 
 public abstract class SandboxBlock extends TjBlock {
     public static Building input;
@@ -101,6 +103,10 @@ public abstract class SandboxBlock extends TjBlock {
             if (drawProximity && !rotate) proximity.each(
                     other -> checkBuild(other) && (other.block.hasItems || other.block.hasLiquids),
                     other -> Drawf.selected(other.tile, team.color));
+        }
+
+        public void dumpLiquid() {
+            if (hasLiquids) liquids.each((it, ignore) -> dumpLiquid(it));
         }
 
         @Override

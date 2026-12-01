@@ -6,7 +6,7 @@ import arc.graphics.g2d.TextureRegion;
 import arc.math.Mathf;
 import mindustry.gen.Building;
 import mindustry.world.blocks.power.SolarGenerator;
-import tjTool.core.*;
+import tjTool.core.TjStat;
 import tjTool.widgets.TjBar;
 import tjTool.world.AutoTile;
 import tjTool.world.graphics.TjDraw;
@@ -15,7 +15,7 @@ import static arc.math.geom.Geometry.d8;
 import static mindustry.world.blocks.power.PowerNode.makeBatteryBalance;
 import static mindustry.world.blocks.power.PowerNode.makePowerBalance;
 import static tjTool.world.AutoTile.*;
-import static tjTool.world.LazyGetter.asLet;
+import static tjTool.world.LazyGetter.*;
 
 public class SolarSource extends SolarGenerator {
     TextureRegion[] regions;

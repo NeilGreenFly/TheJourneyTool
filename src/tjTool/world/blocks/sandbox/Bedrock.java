@@ -11,7 +11,7 @@ import mindustry.entities.TargetPriority;
 import mindustry.entities.effect.MultiEffect;
 import mindustry.graphics.Layer;
 import mindustry.world.meta.BlockGroup;
-import tjTool.core.*;
+import tjTool.core.TjEffect;
 
 import static mindustry.Vars.tilesize;
 
