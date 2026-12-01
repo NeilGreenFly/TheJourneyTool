@@ -30,7 +30,7 @@ import tjTool.world.graphics.TjColor;
 import static arc.math.geom.Geometry.d8edge;
 import static mindustry.Vars.*;
 import static tjTool.widgets.TjTable.uiSize;
-import static tjTool.world.LazyGetter.w;
+import static tjTool.world.LazyGetter.*;
 import static tjTool.world.graphics.AnvilRingRender.*;
 import static tjTool.world.graphics.TjDraw.beacon;
 
@@ -52,7 +52,7 @@ public class Anvil extends TjBlock {
 
     @Override
     protected void config() {
-        config(Byte.class, (BuildType build, Byte v) -> build.planet = content.planets().get(v));
+        config(Integer.class, (BuildType build, Integer v) -> build.planet = content.planets().get(v));
         configClear((BuildType build) -> build.planet = null);
     }
 
@@ -114,18 +114,16 @@ public class Anvil extends TjBlock {
 
         @Override
         public void buildConfigFrag(Table table) {
-            table.background(Tex.paneLeft).table(t -> {
-                for (var v : content.planets()) {
-                    var button = new ImageButton(Icon.icons.get(v.icon, Icon.commandRally), Styles.clearNoneTogglei);
-                    button.getStyle().imageUpColor = v.iconColor;
-                    button.update(() -> button.setChecked(v == planet));
-                    button.changed(() -> {
-                        configure(button.isChecked() ? (byte) v.id : null);
-                        deselect();
-                    });
-                    t.add(button).size(uiSize).color(v.iconColor).tooltip(v.localizedName, true);
-                }
-            }).row();
+            table.background(Tex.paneLeft).table(t -> content.planets().each(v ->
+                    apply(new ImageButton(Icon.icons.get(v.icon, Icon.commandRally), Styles.clearNoneTogglei), it -> {
+                        it.getStyle().imageUpColor = v.iconColor;
+                        it.update(() -> it.setChecked(v == planet));
+                        it.changed(() -> {
+                            configure(it.isChecked() ? w(v) : null);
+                            deselect();
+                        });
+                        t.add(it).size(uiSize).color(v.iconColor).tooltip(v.localizedName, true);
+                    }))).row();
             table.slider(0, 10, 0.01f, z, v -> z = v).growX().padTop(10).row();
         }
 
@@ -138,7 +136,7 @@ public class Anvil extends TjBlock {
 
         @Override
         public Object config() {
-            return (byte) w(planet);
+            return w(planet);
         }
 
         @Override
