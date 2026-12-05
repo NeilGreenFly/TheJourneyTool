@@ -20,11 +20,12 @@ import static tjTool.world.LazyGetter.apply;
  * @see SettingsTable
  * @see SettingsMenuDialog#addCategory(String, Drawable, Cons)
  */
-public class TjSettingTable {
+public final class TjSettingTable {
 
     public static final Setting autoShowLoad = new Setting("auto-show-load");
     public static final Setting alwaysShowFPS = new Setting("always-show-fps");
     public static final Setting buttonDrop = new Setting("button-drop");
+    public static final Setting floatingBall = new Setting("floating-ball");
 
     public static void load() {
         // 原本是可以直接调用 addCategory(...) 的, 但是我需要在后面追加一些不属于设置的部分,
@@ -38,6 +39,7 @@ public class TjSettingTable {
                     table.table(t -> {
                         t.left().defaults().size(uiSize);
                         t.button("TJ", Styles.cleart, TjDialog.updateDialog::show);
+                        t.button(Icon.logic, Styles.clearNonei, TjDialog.blockListDialog::show);
                         t.button(Icon.settings, Styles.clearNonei, SettingsViewerDialog::show);
                     }).padBottom(20).row();
                     table.add(new FLabelDebugTable()).growX().row();

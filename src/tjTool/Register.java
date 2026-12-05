@@ -2,6 +2,7 @@ package tjTool;
 
 import tjTool.content.*;
 import tjTool.dialogs.TjSettingTable;
+import tjTool.widgets.FloatingBall;
 import tjTool.widgets.TjDrawable;
 import tjTool.world.graphics.MultiModel;
 
@@ -17,6 +18,7 @@ public final class Register {
         TjDrawable.load();
         TjSettingTable.load();
         TjSettings.load();
+        FloatingBall.load();
     }
 
 }

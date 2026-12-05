@@ -23,7 +23,7 @@ public abstract class TjBlock extends Block implements Bundle {
 
     @Override
     public String namespace() {
-        return getContentType().toString();
+        return getContentType().name();
     }
 
     @Override

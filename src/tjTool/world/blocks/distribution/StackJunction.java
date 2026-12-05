@@ -122,6 +122,14 @@ public class StackJunction extends StackConveyor {
         }
 
         @Override
+        public void drawTeam() {
+            var z = Draw.z();
+            Draw.z(Layer.blockAdditive + 0.03f);
+            super.drawTeam();
+            Draw.z(z);
+        }
+
+        @Override
         public void onProximityUpdate() {
             link = 0;
             state = stateMove;
