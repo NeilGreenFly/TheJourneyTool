@@ -108,10 +108,8 @@ public class AnySource extends BaseSource {
     }
 
     @Override
-    public boolean canReplace(Block other) {
-        return other.alwaysReplace || !other.privileged && other.replaceable && (other != this || (rotate && quickRotate)) &&
-                ((group != BlockGroup.none && (other.group == BlockGroup.transportation || other.group == BlockGroup.liquids)) || other == this) &&
-                (size == other.size || (size >= other.size && ((subclass != null && subclass == other.subclass) || group.anyReplace)));
+    public boolean canReplaceByGroup(Block other) {
+        return other.group == BlockGroup.transportation || other.group == BlockGroup.liquids;
     }
 
     public class BuildType extends BaseSource.BuildType {

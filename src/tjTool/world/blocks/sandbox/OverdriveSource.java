@@ -32,6 +32,8 @@ import tjTool.func.FloatT;
 import tjTool.world.graphics.TjColor;
 import tjTool.world.graphics.TjDraw;
 
+import java.nio.ByteBuffer;
+
 import static mindustry.Vars.*;
 import static tjTool.core.TjVars.*;
 import static tjTool.widgets.TjTable.*;
@@ -86,11 +88,16 @@ public class OverdriveSource extends SandboxBlock {
 
     @Override
     protected void config() {
-        config(2, (BuildType build, String[] arr) -> {
+        config(2, (BuildType build, String[] arr) -> { // TODO @历史遗留
             build.overdriveConfig.setSpeed(Strings.parseFloat(arr[0]));
             build.overdriveConfig.setRange(Strings.parseFloat(arr[1]));
             if (alwaysShowRange) changedEffect.at(build, build.smoothRange);
         });
+        config(byte[].class, (BuildType build, byte[] arr) -> apply(ByteBuffer.wrap(arr), it -> {
+            build.overdriveConfig.setSpeed(it.getFloat());
+            build.overdriveConfig.setRange(it.getFloat());
+            if (alwaysShowRange) changedEffect.at(build, build.smoothRange);
+        }));
     }
 
     @Override
@@ -117,10 +124,7 @@ public class OverdriveSource extends SandboxBlock {
     public void drawPlace(int x, int y, int rotation, boolean valid) {
         super.drawPlace(x, y, rotation, valid);
         float range = defaultRange;
-        if (lastConfig instanceof String config) {
-            var arr = config.split(";");
-            if (arr.length > 1) range = Strings.parseFloat(arr[1]);
-        }
+        if (lastConfig instanceof byte[] config) range = ByteBuffer.wrap(config).getFloat(Float.BYTES);
         indexer.eachBlock(player.team(), pos(x), pos(y), range, this::selectBy, this::selectDraw);
         TjDraw.lightPoly(pos(x), pos(y), circleSizes, range, baseColor, circleRot());
     }
@@ -382,8 +386,8 @@ public class OverdriveSource extends SandboxBlock {
             return this;
         }
 
-        public String serialize() {
-            return String.join(";", autoFixed(speed), autoFixed(range));
+        public byte[] serialize() {
+            return apply(ByteBuffer.allocate(8), it -> it.putFloat(speed).putFloat(range)).array();
         }
     }
 }

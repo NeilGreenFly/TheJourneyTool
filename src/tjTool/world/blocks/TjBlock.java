@@ -11,6 +11,7 @@ import mindustry.world.Block;
 import mindustry.world.Tile;
 import mindustry.world.draw.DrawBlock;
 import mindustry.world.draw.DrawDefault;
+import mindustry.world.meta.BlockGroup;
 import tjTool.world.Bundle;
 
 import static mindustry.Vars.tilesize;
@@ -75,6 +76,18 @@ public abstract class TjBlock extends Block implements Bundle {
     @Override
     protected TextureRegion[] icons() {
         return drawer.finalIcons(this);
+    }
+
+    @Override
+    public boolean canReplace(Block other) {
+        return other.alwaysReplace || !other.privileged && other.replaceable
+                && ((other == this && (rotate && quickRotate)) || (other != this && (group != BlockGroup.none && canReplaceByGroup(other))))
+                && (other.size == size || (other.size < size && (group.anyReplace || (subclass != null && other.subclass == subclass)))
+        );
+    }
+
+    public boolean canReplaceByGroup(Block other) {
+        return other.group == group;
     }
 
     public void drawPlaceText(String text, Tile tile, boolean valid) { // @return float
