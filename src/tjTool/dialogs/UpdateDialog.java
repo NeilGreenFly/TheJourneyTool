@@ -2,7 +2,6 @@ package tjTool.dialogs;
 
 import arc.flabel.FLabel;
 import arc.scene.ui.ImageButton;
-import arc.scene.ui.ScrollPane;
 import arc.scene.ui.layout.Table;
 import mindustry.gen.Icon;
 import mindustry.graphics.Pal;
@@ -44,11 +43,11 @@ public class UpdateDialog extends BaseDialog {
         init();
         cont.table(table -> {
             titleRow(table, "更新日志");
-            table.add(apply(new ScrollPane(frame, Styles.smallPane), panel -> {
-                panel.setScrollingDisabled(true, false);
-                panel.setOverscroll(false, false);
-                panel.exited(() -> clearScrollFocus(panel));
-            })).grow().row();
+            table.pane(Styles.smallPane, frame).with(it -> {
+                it.setScrollingDisabled(true, false);
+                it.setOverscroll(false, false);
+                it.exited(() -> clearScrollFocus(it));
+            }).grow().padBottom(10).row();
             titleRow(table, "彩蛋");
             // Note 外边必须套一层 Table, 否则在展开 Collapser 超出屏幕导致 ScrollPane 启用滑块后, FLabel 会变回白色, 原因不明.
             // Note 好我找到原因了, 是 .growX() 导致的, 这里不可以使用 grow 方法.

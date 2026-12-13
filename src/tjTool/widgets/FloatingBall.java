@@ -21,7 +21,6 @@ import static tjTool.TheJourney.theJourney;
 import static tjTool.event.DragListener.checkPosition;
 import static tjTool.widgets.TjTable.iconSize;
 import static tjTool.widgets.TjTable.uiSize;
-import static tjTool.world.LazyGetter.apply;
 
 public final class FloatingBall {
     public static TopGroup topGroup = new TopGroup();
@@ -54,10 +53,10 @@ public final class FloatingBall {
             it.button(Icon.logic, Styles.clearNonei, TjDialog.blockListDialog::show).row();
             it.button(Icon.settings, Styles.clearNonei, SettingsViewerDialog::show).row();
         }, true);
-        root.add(apply(new ImageButton(new TextureRegion(theJourney.iconTexture), Styles.clearNoneTogglei), it -> {
+        root.add(new ImageButton(new TextureRegion(theJourney.iconTexture), Styles.clearNoneTogglei)).with(it -> {
             it.resizeImage(iconSize);
             it.clicked(() -> collapser.setCollapsed(!it.isChecked(), false));
-        })).size(44).row();
+        }).size(44).row();
         root.add(collapser).row();
     }
 

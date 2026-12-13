@@ -240,14 +240,14 @@ public class OverdriveSource extends SandboxBlock {
                     if (!current.boost) t.add(button);
                     else t.stack(
                             button,
-                            new Table(image -> apply(image.bottom().right().image(Icon.star).color(Color.darkGray).get(), it -> {
+                            new Table(image -> image.bottom().right().image(Icon.star).color(Color.darkGray).with(it -> {
                                 it.setSize(iconSize / 2);
                                 it.touchable = Touchable.disabled;
                             })),
-                            new Table(image -> apply(image.bottom().right().image(Icon.star).color(Pal.accent).padBottom(4).get(), it -> {
+                            new Table(image -> image.bottom().right().image(Icon.star).color(Pal.accent).with(it -> {
                                 it.setSize(iconSize / 2);
                                 it.touchable = Touchable.disabled;
-                            }))
+                            }).padBottom(4))
                     );
                 });
                 t.row().image(Icon.upOpen);

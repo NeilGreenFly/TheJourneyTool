@@ -6,7 +6,6 @@ import arc.func.*;
 import arc.graphics.Color;
 import arc.input.KeyCode;
 import arc.scene.ui.Dialog;
-import arc.scene.ui.ScrollPane;
 import arc.scene.ui.TextField;
 import arc.scene.ui.layout.Table;
 import arc.struct.Seq;
@@ -91,14 +90,16 @@ public class SettingsViewerDialog {
             it.displayName = "[accent]<[]" + it.displayName + "[accent]>[]";
             Boolf2<KeyPreEntry, Boolf2<String, String>> has = (pre, findBy) -> {
                 if (findBy.get(pre.key, tmp)) return true;
-                UnlockableContent find = content.blocks().find(c -> findBy.get(pre.key, c.name));
-                if (find == null) find = content.units().find(c -> findBy.get(pre.key, c.name));
-                if (find == null) find = content.items().find(c -> findBy.get(pre.key, c.name));
-                if (find == null) find = content.liquids().find(c -> findBy.get(pre.key, c.name));
-                if (find == null) find = content.statusEffects().find(c -> findBy.get(pre.key, c.name));
-                if (find == null) find = content.weathers().find(c -> findBy.get(pre.key, c.name));
-                if (find == null) find = content.planets().find(c -> findBy.get(pre.key, c.name));
-                if (find == null) find = content.sectors().find(c -> findBy.get(pre.key, c.name));
+                Func<Seq<? extends UnlockableContent>, UnlockableContent> b = seq ->
+                        seq.<UnlockableContent>as().find(c -> findBy.get(pre.key, c.name));
+                UnlockableContent find = b.get(content.blocks());
+                if (find == null) find = b.get(content.units());
+                if (find == null) find = b.get(content.items());
+                if (find == null) find = b.get(content.liquids());
+                if (find == null) find = b.get(content.statusEffects());
+                if (find == null) find = b.get(content.weathers());
+                if (find == null) find = b.get(content.planets());
+                if (find == null) find = b.get(content.sectors());
                 if (find == null) return false;
                 tmp = find.name;
                 return true;
@@ -111,9 +112,7 @@ public class SettingsViewerDialog {
                 if (has.get(pre, (key, str) -> key.endsWith(str + "-unlocked")))
                     it.unlocked.add(new SettingEntry(pre));
             });
-        }));
-
-        modSeq.add(apply(new ModEntry("null"), it -> {
+        })).add(apply(new ModEntry("null"), it -> {
             it.displayName = "[coral]<[] " + it.displayName + " [coral]>[]";
             preReq.keys.each(pre -> !pre.ign, pre -> it.req.add(new OtherEntry(pre)));
             preUnlocked.keys.each(pre -> !pre.ign, pre -> it.unlocked.add(new OtherEntry(pre)));
@@ -139,32 +138,32 @@ public class SettingsViewerDialog {
             table.defaults().top().left();
             table.add(new ZoomTable<>("Mods", modSeq));
             table.image().color(Color.darkGray).width(5).growY().pad(5);
-            table.add(apply(new ScrollPane(apply(new Table().top().left(), panel -> {
-                panel.defaults().top().left();
-                panel.collapser(ModEntry.modTable, () -> ModEntry.modTable.hasSeq() && ModEntry.modTable.seq.any());
-                panel.collapser(ModEntry.reqTable, () -> ModEntry.reqTable.hasSeq() && ModEntry.reqTable.seq.any());
-                panel.collapser(ModEntry.unlockedTable, () -> ModEntry.unlockedTable.hasSeq() && ModEntry.unlockedTable.seq.any());
-            }), Styles.smallPane), it -> {
+            table.pane(Styles.smallPane, pane -> {
+                pane.top().left().defaults().top().left();
+                pane.collapser(ModEntry.modTable, () -> ModEntry.modTable.hasSeq() && ModEntry.modTable.seq.any());
+                pane.collapser(ModEntry.reqTable, () -> ModEntry.reqTable.hasSeq() && ModEntry.reqTable.seq.any());
+                pane.collapser(ModEntry.unlockedTable, () -> ModEntry.unlockedTable.hasSeq() && ModEntry.unlockedTable.seq.any());
+            }).with(it -> {
                 it.setScrollingDisabled(false, true);
                 it.setOverscroll(false, false);
                 it.exited(() -> clearScrollFocus(it));
-            })).maxWidth(Core.graphics.getWidth()).expand();
+            }).maxWidth(Core.graphics.getWidth()).expand();
         }, () -> showMods).row();
         content.collapser(table -> {
             table.defaults().top().left();
-            table.add(apply(new ScrollPane(apply(new Table().top().left(), panel -> {
-                panel.defaults().top().left();
-                panel.add(new ZoomTable<>("Default", defaultSeq, false));
-                panel.add(new ZoomTable<>("Planets", planetsSeq, false));
-                panel.add(new ZoomTable<>("Save", saveSeq, false));
-                panel.add(new ZoomTable<>("hiscore", hiscoreSeq, false));
-                panel.add(new ZoomTable<>("usid", usidSeq, false));
-                panel.add(new ZoomTable<>("ARC-achievements", arcSeq, false));
-            }), Styles.smallPane), it -> {
+            table.pane(Styles.smallPane, pane -> {
+                pane.top().left().defaults().top().left();
+                pane.add(new ZoomTable<>("Default", defaultSeq, false));
+                pane.add(new ZoomTable<>("Planets", planetsSeq, false));
+                pane.add(new ZoomTable<>("Save", saveSeq, false));
+                pane.add(new ZoomTable<>("hiscore", hiscoreSeq, false));
+                pane.add(new ZoomTable<>("usid", usidSeq, false));
+                pane.add(new ZoomTable<>("ARC-achievements", arcSeq, false));
+            }).with(it -> {
                 it.setScrollingDisabled(false, true);
                 it.setOverscroll(false, false);
                 it.exited(() -> clearScrollFocus(it));
-            })).maxWidth(Core.graphics.getWidth()).expand();
+            }).maxWidth(Core.graphics.getWidth()).expand();
         }, () -> !showMods).row();
     }
 

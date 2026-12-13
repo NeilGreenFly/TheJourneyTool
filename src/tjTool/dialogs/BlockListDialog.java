@@ -3,10 +3,7 @@ package tjTool.dialogs;
 import arc.Core;
 import arc.graphics.Color;
 import arc.graphics.g2d.TextureRegion;
-import arc.scene.ui.ScrollPane;
-import arc.scene.ui.layout.Table;
 import arc.struct.Seq;
-import mindustry.Vars;
 import mindustry.ctype.Content;
 import mindustry.gen.Icon;
 import mindustry.gen.Tex;
@@ -17,10 +14,8 @@ import mindustry.ui.dialogs.BaseDialog;
 import mindustry.world.Block;
 import tjTool.world.Range;
 
-import static mindustry.Vars.content;
-import static mindustry.Vars.ui;
+import static mindustry.Vars.*;
 import static tjTool.widgets.TjTable.uiSize;
-import static tjTool.world.LazyGetter.apply;
 import static tjTool.world.LazyGetter.let;
 
 public final class BlockListDialog extends BaseDialog {
@@ -28,11 +23,11 @@ public final class BlockListDialog extends BaseDialog {
     public Category cat;
 
     public BlockListDialog() {
-        super("title");
+        super("建筑列表逻辑生成器");
         addCloseButton();
         cont.defaults().fillY();
-        cont.table(Tex.paneLeft, root -> root.top().add(apply(new ScrollPane(new Table(pane ->
-                Vars.mods.eachEnabled(loadedMod -> pane.button(button -> {
+        cont.table(Tex.paneLeft, root -> root.top().pane(pane ->
+                mods.eachEnabled(loadedMod -> pane.button(button -> {
                     button.update(() -> button.setChecked(loadedMod == mod));
                     button.left().table(Tex.pane, icon -> icon.image(Tex.nomap).with(image ->
                             let(loadedMod.iconTexture, it -> image.setDrawable(new TextureRegion(it)))).size(50)).pad(5);
@@ -41,10 +36,10 @@ public final class BlockListDialog extends BaseDialog {
                         content.add(loadedMod.meta.displayName).row();
                         content.add(loadedMod.meta.subtitle).color(Color.gray).row();
                     });
-                }, Styles.clearNoneTogglei, () -> mod = mod != loadedMod ? loadedMod : null).growX().row()))), it -> {
+                }, Styles.clearNoneTogglei, () -> mod = mod != loadedMod ? loadedMod : null).growX().row())).with(it -> {
             it.setScrollingDisabled(true, false);
             it.setOverscroll(false, false);
-        })));
+        }));
         cont.table(Tex.pane, root -> {
             root.top();
             Range.forEach(Category.all, (i, category) -> {

@@ -82,8 +82,7 @@ public abstract class TjBlock extends Block implements Bundle {
     public boolean canReplace(Block other) {
         return other.alwaysReplace || !other.privileged && other.replaceable
                 && ((other == this && (rotate && quickRotate)) || (other != this && (group != BlockGroup.none && canReplaceByGroup(other))))
-                && (other.size == size || (other.size < size && (group.anyReplace || (subclass != null && other.subclass == subclass)))
-        );
+                && (other.size == size || (other.size < size && (group.anyReplace || (subclass != null && other.subclass == subclass))));
     }
 
     public boolean canReplaceByGroup(Block other) {

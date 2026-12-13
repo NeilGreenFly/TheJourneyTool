@@ -10,8 +10,6 @@ import mindustry.gen.Tex;
 import mindustry.ui.Styles;
 import tjTool.world.Range;
 
-import static tjTool.world.LazyGetter.apply;
-
 public final class FLabelDebugTable extends Table {
     public static String[] effects = new String[]{"ease", "jump", "shake", "sick", "wave", "wind", "rainbow", "gradient", "fade", "blink"};
 
@@ -31,12 +29,12 @@ public final class FLabelDebugTable extends Table {
         image().color(Color.darkGray).height(5).growX().padTop(5).row();
         add(from).height(200).growX().row();
         table(buttons -> {
-            var skip = apply(buttons.button("skip", Styles.clearTogglet, null).size(h).get(), v -> v.setChecked(true));
+            var skip = buttons.button("skip", Styles.clearTogglet, null).with(v -> v.setChecked(true)).size(h).get();
             var restart = buttons.button(Icon.upOpen, Styles.clearNonei, h, () -> {
                 to.restart(from.getText());
                 if (skip.isChecked()) to.skipToTheEnd();
             }).growX().get();
-            var end = apply(buttons.button("/t", Styles.clearTogglet, null).tooltip("自动追加结束 /token").size(h).get(), v -> v.setChecked(true));
+            var end = buttons.button("/t", Styles.clearTogglet, null).with(v -> v.setChecked(true)).tooltip("自动追加结束 /token").size(h).get();
             buttons.row().table(q -> Range.forEach(effects, (i, token) -> {
                 q.button(token, Styles.cleart, () -> {
                     from.setText(from.getText() + startToken(token) + (end.isChecked() ? " T " + endToken(token) + " " : ""));

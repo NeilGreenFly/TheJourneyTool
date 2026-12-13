@@ -1,6 +1,5 @@
 package tjTool.widgets;
 
-import arc.Core;
 import arc.func.Boolp;
 import arc.func.Cons;
 import arc.func.Prov;
@@ -55,23 +54,23 @@ public class ZoomTable<T extends ZoomTable.Entry> extends Table {
         if (title != null && !title.isEmpty()) table(Styles.black6, top -> top.left().add(title).color(Color.gray)).margin(5).growX().row();
         table(zoom -> {
             zoom.image(Icon.zoom).padLeft(5).padRight(5);
-            search = apply(zoom.field(null, this::rebuild).padBottom(4).left().growX().get(), it -> it.setMessageText("@players.search"));
+            search = zoom.field(null, this::rebuild).with(it -> it.setMessageText("@players.search")).padBottom(4).left().growX().get();
             zoom.label(() -> count + " / " + seqSize()).color(Color.gray).pad(5);
             zoom.button(Icon.cancel, Styles.clearNonei, iconSize, () -> {
                 search.setText("");
                 refresh();
             }).size(uiSize).tooltip("@clear", true);
-            zoom.add(apply(new TextButton("K", Styles.clearTogglet), it -> {
+            zoom.add(new TextButton("K", Styles.clearTogglet)).with(it -> {
                 searchByValue = it::isChecked;
                 it.clicked(() -> {
                     it.setText(!it.isChecked() ? "K" : "V");
                     refresh();
                 });
-            })).size(uiSize).tooltip("将过滤器应用于: 键(K) / 值(V)", true);
-            zoom.add(apply(new TextButton("A", Styles.clearTogglet), it -> {
+            }).size(uiSize).tooltip("将过滤器应用于: 键(K) / 值(V)", true);
+            zoom.add(new TextButton("A", Styles.clearTogglet)).with(it -> {
                 allEquals = it::isChecked;
                 it.clicked(this::refresh);
-            })).size(uiSize).tooltip("完全匹配", true);
+            }).size(uiSize).tooltip("完全匹配", true);
             zoom.button(Icon.refreshSmall, Styles.clearNonei, this::refresh).size(uiSize).tooltip("@hosts.refresh", true);
         }).growX().row();
         collapser(p -> {
@@ -80,12 +79,12 @@ public class ZoomTable<T extends ZoomTable.Entry> extends Table {
             p.label(() -> (page + 1) + " / " + (seqSize() / maxEntry + 1)).color(Color.gray).growX().pad(5).get().setAlignment(Align.center);
             p.button(Icon.rightOpen, Styles.clearNonei, iconSize, () -> changePageBy(1)).size(uiSize).tooltip("+1", true).get().setDisabled(() -> page >= seqSize() / maxEntry);
             p.button(Icon.rightOpen, Styles.clearNonei, iconSize, () -> changePageBy(5)).size(uiSize).tooltip("+5", true).get().setDisabled(() -> page >= seqSize() / maxEntry);
-        }, () -> hasSeq() && seq.size > maxEntry).left().row();
-        add(apply(new ScrollPane(content, Styles.smallPane), panel -> {
-            panel.setScrollingDisabled(true, false);
-            panel.setOverscroll(false, false);
-            panel.exited(() -> clearScrollFocus(panel));
-        })).growX().maxHeight(Core.graphics.getHeight()).row();
+        }, () -> hasSeq() && seq.size > maxEntry).with(it -> it.setEnforceMinSize(true)).left().row();
+        add(new ScrollPane(content, Styles.smallPane)).with(it -> {
+            it.setScrollingDisabled(true, false);
+            it.setOverscroll(false, false);
+            it.exited(() -> clearScrollFocus(it));
+        }).growX().row();
         refresh();
     }
 
