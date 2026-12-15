@@ -23,6 +23,7 @@ import mindustry.content.Fx;
 import mindustry.entities.Effect;
 import mindustry.game.EventType;
 import mindustry.gen.*;
+import mindustry.graphics.Layer;
 import mindustry.graphics.Lod;
 import mindustry.graphics.Pal;
 import mindustry.logic.LAccess;
@@ -41,6 +42,7 @@ import static arc.util.Strings.autoFixed;
 import static mindustry.Vars.*;
 import static mindustry.world.meta.StatValues.withTooltip;
 import static tjTool.core.TjStat.multiConsumersConfig;
+import static tjTool.core.TjVars.halfSize;
 import static tjTool.dialogs.TjSettingTable.buttonDrop;
 import static tjTool.widgets.TjTable.*;
 import static tjTool.world.LazyButton.*;
@@ -74,6 +76,7 @@ public class MultiCrafter extends TjBlock {
 
     @Override
     protected void config() {
+        super.config();
         config(Integer.class, (BuildType build, Integer v) -> {
             build.currentConsumer = checkConsumer(v);
             build.progress = 0;
@@ -123,17 +126,16 @@ public class MultiCrafter extends TjBlock {
                 () -> Core.bundle.format("bar.heatpercent", (int) (building.heat + 0.01f), (int) (building.efficiencyScale() * 100 + 0.01f)),
                 () -> Pal.lightOrange,
                 () -> building.currentConsumer().consHeat() ? building.heat / building.currentConsumer().heatRequirement : 1));
-        for (var c : multiConsumers.consumers) {
-            for (var stack : c.input.liquids) addLiquidBar(stack.liquid);
-            for (var stack : c.output.liquids) addLiquidBar(stack.liquid);
-        }
-        if (multiConsumers.hasOption()) for (var c : multiConsumers.optionalConsumers)
-            for (var stack : c.input.liquids) addLiquidBar(stack.liquid);
+        forEach(multiConsumers.consumers, c -> {
+            forEach(c.input.liquids, stack -> addLiquidBar(stack.liquid));
+            forEach(c.output.liquids, stack -> addLiquidBar(stack.liquid));
+        });
+        if (multiConsumers.hasOption()) forEach(multiConsumers.optionalConsumers, c ->
+                forEach(c.input.liquids, stack -> addLiquidBar(stack.liquid)));
         addBar("progress", (BuildType building) -> new Bar(
                 () -> Iconc.crafting + " " + (int) (building.progress() * 100) + " %" + (building.efficiency > 0 ? ("  [coral]" + Strings.fixed(building.currentConsumer().craftTime / 60 / building.efficiency / building.timeScale() * (1 - building.progress()), 2) + "[]s") : ""),
                 () -> Pal.ammo,
-                building::progress
-        ));
+                building::progress));
     }
 
     @Override
@@ -215,7 +217,7 @@ public class MultiCrafter extends TjBlock {
         @Override
         public void updateConsumption() {
             if (cheating()) {
-                potentialEfficiency = enabled && productionValid() ? 1 : 0;
+                potentialEfficiency = Mathf.num(enabled && productionValid());
                 efficiency = optionalEfficiency = shouldConsume() ? potentialEfficiency : 0;
                 shouldConsumePower = true;
                 updateEfficiencyMultiplier();
@@ -327,7 +329,7 @@ public class MultiCrafter extends TjBlock {
                             for (var v : consumer.output.liquids) stack(output, v);
                         }).growX();
                     }).growX().height(uiSize).row()))
-            );
+            ).growX().row();
         }
 
         @Override
@@ -343,14 +345,15 @@ public class MultiCrafter extends TjBlock {
 
         @Override
         public void drawStatus() {
-            float multiplier = block.size > 1 ? 1 : 0.64f;
-            float cx = x + (block.size * 8) / 2f - 8f * multiplier / 2f;
-            float cy = y - (block.size * 8) / 2f + 8f * multiplier / 2f;
-            Draw.z(71f);
+            float multiplier = block.isMultiblock() ? 1 : 0.64f;
+            float offset = (block.size - multiplier) * halfSize;
+            float cx = x + offset;
+            float cy = y - offset;
+            Draw.z(Layer.power + 1);
             Draw.color(Pal.gray, Lod.alpha2);
-            Fill.square(cx, cy, 2.5f * multiplier, 45f);
+            Fill.square(cx, cy, 2.5f * multiplier, 45);
             Draw.color(status().color, Lod.alpha2);
-            Fill.square(cx, cy, 1.5f * multiplier, 45f);
+            Fill.square(cx, cy, 1.5f * multiplier, 45);
             Draw.color();
         }
 

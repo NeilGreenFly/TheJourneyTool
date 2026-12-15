@@ -7,7 +7,6 @@ import arc.math.Mathf;
 import arc.scene.ui.layout.Table;
 import arc.util.Eachable;
 import arc.util.Nullable;
-import arc.util.Strings;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
 import mindustry.entities.units.BuildPlan;
@@ -21,6 +20,7 @@ import mindustry.world.Tile;
 import mindustry.world.meta.BlockGroup;
 import tjTool.content.TjSettings;
 import tjTool.widgets.GridSelection;
+import tjTool.world.Serialize;
 import tjTool.world.blocks.TjBlock;
 
 import static mindustry.Vars.*;
@@ -41,9 +41,6 @@ public class MultiSorter extends TjBlock {
         instantTransfer = true;
         unloadable = false;
         canOverdrive = false;
-        configurable = true;
-        saveConfig = true;
-        clearOnDoubleTap = true;
         drawDisabled = false;
         drawDynamic = true;
         drawCached = false;
@@ -51,16 +48,20 @@ public class MultiSorter extends TjBlock {
     }
 
     @Override
+    protected void beforeConfig() {
+        super.beforeConfig();
+        configurable = true;
+        saveConfig = true;
+        clearOnDoubleTap = true;
+        serializeConfig = true;
+    }
+
+    @Override
     protected void config() {
+        super.config();
         config(Item.class, (BuildType build, Item v) -> build.sortItem = v);
         config(Boolean.class, (BuildType build, Boolean v) -> build.enabled = v);
         configClear((BuildType build) -> build.sortItem = null);
-        config(2, (BuildType build, String[] arr) -> {
-            boolean b = build.enabled;
-            build.sortItem = content.item(Strings.parseInt(arr[0]));
-            build.enabled = parseBool(arr[1]);
-            if (build.enabled != b) placeEffect.at(build, size);
-        });
     }
 
     @Override
@@ -77,15 +78,13 @@ public class MultiSorter extends TjBlock {
 
     @Override
     public void drawPlanConfig(BuildPlan plan, Eachable<BuildPlan> list) {
-        if (!(plan.config instanceof String args)) return;
-        String[] arr = args.split(";");
-        if (arr.length != 2) return;
-        var item = content.item(Strings.parseInt(arr[0]));
-        if (!parseBool(arr[1])) Draw.rect(invertRegion, plan.drawx(), plan.drawy());
-        if (item == null) return;
-        Draw.color(item.color, Draw.getColorAlpha());
-        Draw.rect(configRegion, plan.drawx(), plan.drawy());
-        Draw.color();
+        if (plan.config instanceof byte[] bytes) Serialize.parseBytes(bytes, read -> {
+            var item = content.item(read.s());
+            if (!read.bool()) Draw.rect(invertRegion, plan.drawx(), plan.drawy());
+            Draw.color(item.color, Draw.getColorAlpha());
+            Draw.rect(configRegion, plan.drawx(), plan.drawy());
+            Draw.color();
+        });
     }
 
     @Override
@@ -162,19 +161,10 @@ public class MultiSorter extends TjBlock {
             return to;
         }
 
-        protected String serialize(Item item, boolean enabled) {
-            return String.join(";", String.valueOf(w(item)), String.valueOf(Mathf.num(enabled)));
-        }
-
         @Override
         public void buildConfigFrag(Table table) {
-            leftList(table, t -> t.button(Icon.wrench, Styles.clearNonei, () -> configure(serialize(sortItem, !enabled))).tooltip("@table.toggle", true).size(uiSize));
-            table.add(GridSelection.build(content.items(), () -> sortItem, item -> configure(serialize(item, enabled)), selectionRows, selectionColumns));
-        }
-
-        @Override
-        public Object config() {
-            return serialize(sortItem, enabled);
+            leftList(table, t -> t.button(Icon.wrench, Styles.clearNonei, () -> configure(() -> enabled = !enabled)).tooltip("@table.toggle", true).size(uiSize));
+            table.add(GridSelection.build(content.items(), () -> sortItem, item -> configure(() -> sortItem = item), selectionRows, selectionColumns));
         }
 
         @Override
@@ -184,15 +174,20 @@ public class MultiSorter extends TjBlock {
         }
 
         @Override
-        public void write(Writes write) {
-            super.write(write);
+        public void parseConfig(byte[] bytes) {
+            boolean b = enabled;
+            super.parseConfig(bytes);
+            if (enabled != b) placeEffect.at(this, size);
+        }
+
+        @Override
+        public void serialize(Writes write) {
             write.s(w(sortItem));
             write.bool(enabled);
         }
 
         @Override
-        public void read(Reads read, byte revision) {
-            super.read(read, revision);
+        public void deserialize(Reads read) {
             sortItem = content.item(read.s());
             enabled = read.bool();
         }

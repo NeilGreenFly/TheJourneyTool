@@ -60,6 +60,7 @@ public class DirLiquidUnloader extends TjBlock {
 
     @Override
     protected void config() {
+        super.config();
         config(Liquid.class, (BuildType build, Liquid v) -> build.sortLiquid = v);
         configClear((BuildType build) -> build.sortLiquid = null);
     }

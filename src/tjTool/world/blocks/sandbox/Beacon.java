@@ -37,6 +37,7 @@ public class Beacon extends SandboxBlock {
 
     @Override
     protected void config() {
+        super.config();
         config(Item.class, (BuildType build, Item v) -> build.config(v, c(v)));
         config(Liquid.class, (BuildType build, Liquid v) -> build.config(v, c(v)));
         config(Block.class, (BuildType build, Block v) -> build.config(v, null));

@@ -4,6 +4,8 @@ import arc.func.Cons2;
 import arc.graphics.g2d.TextureRegion;
 import arc.scene.ui.layout.Table;
 import arc.util.Eachable;
+import arc.util.io.Reads;
+import arc.util.io.Writes;
 import mindustry.entities.units.BuildPlan;
 import mindustry.gen.Building;
 import mindustry.ui.fragments.BlockConfigFragment;
@@ -13,6 +15,7 @@ import mindustry.world.draw.DrawBlock;
 import mindustry.world.draw.DrawDefault;
 import mindustry.world.meta.BlockGroup;
 import tjTool.world.Bundle;
+import tjTool.world.Serialize;
 
 import static mindustry.Vars.tilesize;
 
@@ -21,6 +24,9 @@ public abstract class TjBlock extends Block implements Bundle {
 
     /** If true, double-tapping this configurable block to deselect it. */
     public boolean deselectOnDoubleTap;
+
+    /** @see TjBlock#config() */
+    public boolean serializeConfig;
 
     @Override
     public String namespace() {
@@ -34,6 +40,7 @@ public abstract class TjBlock extends Block implements Bundle {
 
     public TjBlock(String name) {
         super(name);
+        beforeConfig();
         config();
         solid = true;
         destructible = true;
@@ -45,11 +52,14 @@ public abstract class TjBlock extends Block implements Bundle {
         regionRotated2 = -2;
     }
 
-    /**
-     * @see mindustry.io.TypeIO
-     */
-    protected void config() {}
+    protected void beforeConfig() {}
 
+    /** @see mindustry.io.TypeIO */
+    protected void config() {
+        if (serializeConfig) config(byte[].class, BuildType::parseConfig);
+    }
+
+    @Deprecated
     protected <T extends BuildType> void config(int count, Cons2<T, String[]> config) {
         config(String.class, (T building, String args) -> {
             var arr = args.split(";");
@@ -97,7 +107,7 @@ public abstract class TjBlock extends Block implements Bundle {
         return n * tilesize + offset;
     }
 
-    public abstract class BuildType extends Building {
+    public abstract class BuildType extends Building implements Serialize {
         private static Table currTable;
 
         @Override
@@ -134,6 +144,32 @@ public abstract class TjBlock extends Block implements Bundle {
             if (!deselectOnDoubleTap) return super.onConfigureBuildTapped(other);
             if (this == other) deselect();
             return this != other;
+        }
+
+        public void configure(Runnable pre) {
+            pre.run();
+            configure(config());
+        }
+
+        @Override
+        public Object config() {
+            return ser();
+        }
+
+        @Override
+        public void serialize(Writes write) {}
+
+        @Override
+        public void deserialize(Reads read) {}
+
+        @Override
+        public void write(Writes write) {
+            serialize(write);
+        }
+
+        @Override
+        public void read(Reads read, byte revision) {
+            deserialize(read);
         }
     }
 }

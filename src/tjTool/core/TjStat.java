@@ -10,6 +10,7 @@ import arc.scene.ui.layout.Table;
 import arc.util.Strings;
 import arc.util.Time;
 import mindustry.gen.Icon;
+import mindustry.gen.Iconc;
 import mindustry.graphics.Pal;
 import mindustry.type.Liquid;
 import mindustry.ui.Styles;
@@ -22,9 +23,9 @@ import static mindustry.gen.Tex.*;
 import static mindustry.world.meta.StatCat.*;
 import static mindustry.world.meta.StatValues.withTooltip;
 import static tjTool.dialogs.TjDialog.*;
-import static tjTool.world.Range.*;
 import static tjTool.widgets.TjTable.*;
 import static tjTool.world.LazyGetter.*;
+import static tjTool.world.Range.*;
 
 public final class TjStat {
 
@@ -57,7 +58,9 @@ public final class TjStat {
                             if (consumer.consHeat()) stack(input, new Image(Icon.waves), String.valueOf((int) consumer.heatRequirement), Pal.remove);
                         }).growX();
                         content.image(Icon.rightOpen).padLeft(10).padRight(10);
-                        content.add(autoFixed(consumer.craftTime / 60f, 3) + "[gray]s[]");
+                        content.stack(
+                                new Table(it -> it.add(new FLabel("[clear]{gradient=40404000;404040;0.1;-2}\n" + String.valueOf(Iconc.rightOpen).repeat(9)))),
+                                new Table(it -> it.add(autoFixed(consumer.craftTime / 60f, 3) + "[gray]s[]")));
                         content.image(Icon.rightOpen).padLeft(10).padRight(10);
                         content.table(output -> {
                             output.right();

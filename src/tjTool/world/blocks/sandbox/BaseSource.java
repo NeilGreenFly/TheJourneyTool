@@ -34,14 +34,20 @@ public abstract class BaseSource extends SandboxBlock {
         consumesPower = false;
         conductivePower = true;
         quickRotate = false;
-        configurable = true;
-        saveConfig = true;
-        commandable = true;
         group = BlockGroup.transportation;
     }
 
     @Override
+    protected void beforeConfig() {
+        super.beforeConfig();
+        configurable = true;
+        saveConfig = true;
+        commandable = true;
+    }
+
+    @Override
     protected void config() {
+        super.config();
         config(Block.class, (BuildType build, Block v) -> {
             lastConfig = null;
             if (v.isAir()) build.configAir();

@@ -39,16 +39,20 @@ public abstract class SandboxBlock extends TjBlock {
 
         update = true;
 
-        configurable = false;
-        saveConfig = false;
-        clearOnDoubleTap = false;
-        deselectOnDoubleTap = true;
-
         envEnabled = Env.any;
         schematicPriority = -9;
         canOverdrive = false;
         placeableLiquid = true;
         alwaysUnlocked = true;
+    }
+
+    @Override
+    protected void beforeConfig() {
+        super.beforeConfig();
+        configurable = false;
+        saveConfig = false;
+        clearOnDoubleTap = false;
+        deselectOnDoubleTap = true;
     }
 
     public TextureRegion atlasFind(String suffix) {

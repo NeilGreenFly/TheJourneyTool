@@ -29,6 +29,7 @@ import mindustry.ui.Styles;
 import mindustry.world.blocks.defense.OverdriveProjector;
 import mindustry.world.meta.*;
 import tjTool.func.FloatT;
+import tjTool.world.Serialize;
 import tjTool.world.graphics.TjColor;
 import tjTool.world.graphics.TjDraw;
 
@@ -76,8 +77,6 @@ public class OverdriveSource extends SandboxBlock {
         super(name);
         size = 3;
         noUpdateDisabled = false;
-        configurable = true;
-        saveConfig = true;
         emitLight = true;
         lightRadius = 50;
         ambientSound = Sounds.loopCircuit;
@@ -87,17 +86,11 @@ public class OverdriveSource extends SandboxBlock {
     }
 
     @Override
-    protected void config() {
-        config(2, (BuildType build, String[] arr) -> { // TODO @历史遗留
-            build.overdriveConfig.setSpeed(Strings.parseFloat(arr[0]));
-            build.overdriveConfig.setRange(Strings.parseFloat(arr[1]));
-            if (alwaysShowRange) changedEffect.at(build, build.smoothRange);
-        });
-        config(byte[].class, (BuildType build, byte[] arr) -> apply(ByteBuffer.wrap(arr), it -> {
-            build.overdriveConfig.setSpeed(it.getFloat());
-            build.overdriveConfig.setRange(it.getFloat());
-            if (alwaysShowRange) changedEffect.at(build, build.smoothRange);
-        }));
+    protected void beforeConfig() {
+        super.beforeConfig();
+        configurable = true;
+        saveConfig = true;
+        serializeConfig = true;
     }
 
     @Override
@@ -201,13 +194,13 @@ public class OverdriveSource extends SandboxBlock {
 
             Slider speedSlider = apply(new Slider(1, 4, 0.05f, false), it -> {
                 it.setValue(overdriveConfig.speed);
-                it.released(() -> configure(overdriveConfig.setSpeed(it.getValue()).serialize()));
+                it.released(() -> configure(overdriveConfig.setSpeed(it.getValue()).ser()));
             });
             Slider rangeSlider = apply(new Slider(0, 40 * tilesize, halfSize, false), it -> {
                 it.setValue(overdriveConfig.range);
                 it.changed(() -> configRange = it.getValue());
                 it.released(() -> {
-                    configure(overdriveConfig.setRange(it.getValue()).serialize());
+                    configure(overdriveConfig.setRange(it.getValue()).ser());
                     configBuild = null;
                     configRange = 0;
                 });
@@ -230,7 +223,7 @@ public class OverdriveSource extends SandboxBlock {
                 t.row().image(Icon.effect);
                 configs.each(current -> {
                     var button = new Table(b -> b.add(lazyButton(current.block.uiIcon, neverChecked, ignore -> {
-                        configure(current.serialize());
+                        configure(current.ser());
                         speedSlider.setValue(current.speed);
                         rangeSlider.setValue(current.range);
                     })).size(uiSize).tooltip(tip -> {
@@ -253,7 +246,7 @@ public class OverdriveSource extends SandboxBlock {
                 t.row().image(Icon.upOpen);
                 configs.each(current -> t.add(lazyButton(
                         Icon.hammer, Icon.ok, () -> current.speed == overdriveConfig.speed,
-                        ignore -> configure(overdriveConfig.setSpeed(current.speed).serialize())))
+                        ignore -> configure(overdriveConfig.setSpeed(current.speed).ser())))
                         .tooltip(speedString(current.speed), true).get()
                         .changed(() -> speedSlider.setValue(current.speed)));
                 t.add(lazyButton(Icon.tag, Icon.tags, () -> sort == 1, v -> {
@@ -263,7 +256,7 @@ public class OverdriveSource extends SandboxBlock {
                 t.row().image(Icon.resize);
                 configs.each(current -> t.add(lazyButton(
                         Icon.hammer, Icon.ok, () -> current.range == overdriveConfig.range,
-                        ignore -> configure(overdriveConfig.setRange(current.range).serialize())))
+                        ignore -> configure(overdriveConfig.setRange(current.range).ser())))
                         .tooltip(rangeString(current.range), true).get()
                         .changed(() -> rangeSlider.setValue(current.range)));
                 t.add(lazyButton(Icon.tag, Icon.tags, () -> sort == 2, v -> {
@@ -329,8 +322,19 @@ public class OverdriveSource extends SandboxBlock {
         }
 
         @Override
-        public Object config() {
-            return overdriveConfig.serialize();
+        public void parseConfig(byte[] bytes) {
+            super.parseConfig(bytes);
+            if (alwaysShowRange) changedEffect.at(this, smoothRange);
+        }
+
+        @Override
+        public void serialize(Writes write) {
+            overdriveConfig.serialize(write);
+        }
+
+        @Override
+        public void deserialize(Reads read) {
+            overdriveConfig.deserialize(read);
         }
 
         @Override
@@ -339,27 +343,18 @@ public class OverdriveSource extends SandboxBlock {
         }
 
         @Override
-        public void write(Writes write) {
-            super.write(write);
-            write.f(overdriveConfig.speed);
-            write.f(overdriveConfig.range);
-        }
-
-        @Override
         public void read(Reads read, byte revision) {
-            super.read(read, revision);
             if (revision == 0) {
                 read.f(); // OverdriveProjector.OverdriveBuild.heat
                 read.f(); // OverdriveProjector.OverdriveBuild.phaseHeat
             } else if (revision == 1) {
-                overdriveConfig.speed = read.f();
-                overdriveConfig.range = read.f();
+                super.read(read, revision);
                 smoothRange = overdriveConfig.range;
             }
         }
     }
 
-    public static class OverdriveConfig {
+    public static class OverdriveConfig implements Serialize {
         public @Nullable OverdriveProjector block;
         public boolean boost;
         public float speed;
@@ -386,8 +381,16 @@ public class OverdriveSource extends SandboxBlock {
             return this;
         }
 
-        public byte[] serialize() {
-            return apply(ByteBuffer.allocate(8), it -> it.putFloat(speed).putFloat(range)).array();
+        @Override
+        public void serialize(Writes write) {
+            write.f(speed);
+            write.f(range);
+        }
+
+        @Override
+        public void deserialize(Reads read) {
+            speed = read.f();
+            range = read.f();
         }
     }
 }

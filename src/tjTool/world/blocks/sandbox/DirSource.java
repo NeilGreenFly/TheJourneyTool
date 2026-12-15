@@ -17,7 +17,6 @@ import arc.scene.ui.layout.Cell;
 import arc.scene.ui.layout.Table;
 import arc.struct.Seq;
 import arc.util.Nullable;
-import arc.util.Strings;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
 import mindustry.content.Blocks;
@@ -65,21 +64,14 @@ public class DirSource extends BaseSource {
     }
 
     @Override
-    protected DrawBlock defaultDrawer() {
-        return new DrawMulti(new DrawDefault(), new DrawHeatOutput());
+    protected void beforeConfig() {
+        super.beforeConfig();
+        serializeConfig = true;
     }
 
     @Override
-    protected void config() {
-        super.config();
-        config(4, (BuildType build, String[] arr) -> {
-            if (!build.getTarget(it -> it.id == Strings.parseInt(arr[0]))) return;
-            int id = Strings.parseInt(arr[1]);
-            build.ammo = build.getTarget(ItemTurret.class::isInstance) ? content.item(id) : content.liquid(id);
-            build.coolant = content.liquid(Strings.parseInt(arr[2]));
-            build.overdrive = Strings.parseInt(arr[3]);
-            build.onConfig(build.ammo == null);
-        });
+    protected DrawBlock defaultDrawer() {
+        return new DrawMulti(new DrawDefault(), new DrawHeatOutput());
     }
 
     @Override
@@ -392,11 +384,6 @@ public class DirSource extends BaseSource {
         }
 
         @Override
-        public Object config() {
-            return String.join(";", String.valueOf(w(getTarget())), String.valueOf(w(ammo)), String.valueOf(w(coolant)), String.valueOf(overdrive));
-        }
-
-        @Override
         public float heat() {
             return checkBuild(targetBuild) ? super.heat() : 0;
         }
@@ -420,13 +407,30 @@ public class DirSource extends BaseSource {
         }
 
         @Override
+        public void serialize(Writes write) {
+            write.i(w(getTarget()));
+            write.i(w(ammo));
+            write.i(w(coolant));
+            write.i(overdrive);
+        }
+
+        @Override
+        public void deserialize(Reads read) {
+            if (!getTarget(it -> it.id == read.i())) return;
+            int id = read.i();
+            ammo = getTarget(ItemTurret.class::isInstance) ? content.item(id) : content.liquid(id);
+            coolant = content.liquid(read.i());
+            overdrive = read.i();
+            onConfig(ammo == null);
+        }
+
+        @Override
         public byte version() {
             return 1;
         }
 
         @Override
         public void write(Writes write) {
-            super.write(write);
             write.bool(ammo instanceof Liquid);
             write.s(w(ammo));
             write.s(w(coolant));
@@ -436,7 +440,6 @@ public class DirSource extends BaseSource {
 
         @Override
         public void read(Reads read, byte revision) {
-            super.read(read, revision);
             if (revision == 0) {
                 ammo = !read.bool()
                         ? content.item(read.s())

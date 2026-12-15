@@ -52,6 +52,7 @@ public class Anvil extends TjBlock {
 
     @Override
     protected void config() {
+        super.config();
         config(Integer.class, (BuildType build, Integer v) -> build.planet = content.planets().get(v));
         configClear((BuildType build) -> build.planet = null);
     }
