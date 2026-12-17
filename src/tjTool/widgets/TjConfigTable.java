@@ -16,6 +16,7 @@ import mindustry.ui.Styles;
 import mindustry.world.Block;
 import mindustry.world.consumers.*;
 
+import static tjTool.core.TjVars.*;
 import static tjTool.widgets.TjTable.*;
 import static tjTool.world.Range.*;
 

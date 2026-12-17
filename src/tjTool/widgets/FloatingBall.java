@@ -1,7 +1,6 @@
 package tjTool.widgets;
 
 import arc.Core;
-import arc.graphics.Color;
 import arc.graphics.g2d.TextureRegion;
 import arc.scene.event.Touchable;
 import arc.scene.ui.ImageButton;
@@ -19,8 +18,8 @@ import tjTool.event.DragListener;
 
 import static tjTool.TheJourney.theJourney;
 import static tjTool.event.DragListener.checkPosition;
-import static tjTool.widgets.TjTable.iconSize;
-import static tjTool.widgets.TjTable.uiSize;
+import static tjTool.core.TjVars.iconSize;
+import static tjTool.core.TjVars.uiSize;
 
 public final class FloatingBall {
     public static TopGroup topGroup = new TopGroup();
@@ -69,32 +68,5 @@ public final class FloatingBall {
             table.moveBy(v.x * speed, v.y * speed);
             checkPosition(table);
         });
-    }
-
-    @SuppressWarnings("unused")
-    public static class Window extends Table {
-        public Window() {
-            super(Tex.paneLeft);
-            addListener(new DragListener(this));
-            touchable = Touchable.enabled;
-            margin(0, 10, 0, 0).top().left();
-            setOrigin(Align.topLeft);
-
-            var collapser = new Collapser(it -> it.add().height(100), false);
-            table(Tex.whiteui, top -> {
-                top.add("> Meow").expand().left().pad(10);
-                top.add(new ImageButton(Icon.none, Styles.clearNoneTogglei)).size(iconSize).with(it -> {
-                    var style = it.getStyle();
-                    style.checked = Styles.none;
-                    it.changed(() -> {
-                        style.imageUp = it.isChecked() ? Icon.downOpen : Icon.upOpen;
-                        collapser.setCollapsed(!it.isChecked(), false);
-                        pack();
-                    });
-                }).get().fireClick();
-                top.button(Icon.cancel, Styles.clearNonei, () -> {}).size(iconSize);
-            }).color(Color.darkGray).height(iconSize).growX().row();
-            add(collapser).growX().row();
-        }
     }
 }

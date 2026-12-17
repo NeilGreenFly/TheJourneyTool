@@ -15,7 +15,7 @@ import mindustry.world.Block;
 import tjTool.world.Range;
 
 import static mindustry.Vars.*;
-import static tjTool.widgets.TjTable.uiSize;
+import static tjTool.core.TjVars.uiSize;
 import static tjTool.world.LazyGetter.let;
 
 public final class BlockListDialog extends BaseDialog {

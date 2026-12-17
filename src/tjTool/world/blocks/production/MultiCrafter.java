@@ -42,7 +42,7 @@ import static arc.util.Strings.autoFixed;
 import static mindustry.Vars.*;
 import static mindustry.world.meta.StatValues.withTooltip;
 import static tjTool.core.TjStat.multiConsumersConfig;
-import static tjTool.core.TjVars.halfSize;
+import static tjTool.core.TjVars.*;
 import static tjTool.dialogs.TjSettingTable.buttonDrop;
 import static tjTool.widgets.TjTable.*;
 import static tjTool.world.LazyButton.*;

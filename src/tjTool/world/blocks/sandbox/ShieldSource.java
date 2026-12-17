@@ -11,7 +11,7 @@ import tjTool.widgets.TjBar;
 import tjTool.world.graphics.TjDraw;
 
 import static mindustry.Vars.tilesize;
-import static tjTool.widgets.TjTable.iconSize;
+import static tjTool.core.TjVars.iconSize;
 import static tjTool.world.LazyGetter.validColor;
 
 public class ShieldSource extends BaseShield {

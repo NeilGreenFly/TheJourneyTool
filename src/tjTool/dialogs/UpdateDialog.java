@@ -11,7 +11,7 @@ import tjTool.core.TjBundle;
 import tjTool.world.Range;
 
 import static tjTool.TheJourney.theJourney;
-import static tjTool.widgets.TjTable.*;
+import static tjTool.core.TjVars.*;
 import static tjTool.world.LazyGetter.*;
 
 public class UpdateDialog extends BaseDialog {

@@ -11,17 +11,24 @@ import arc.scene.ui.layout.Table;
 import arc.util.Tmp;
 
 public class DragListener extends InputListener {
-    private final Table table;
-    private boolean dragging;
-    private float x;
-    private float y;
+    protected final Table table;
+    protected final Element frag;
+    protected boolean dragging;
+    protected float x;
+    protected float y;
 
     public DragListener(Table table) {
+        this(table, table);
+    }
+
+    public DragListener(Table table, Element frag) {
         this.table = table;
+        this.frag = frag;
     }
 
     @Override
     public boolean touchDown(InputEvent event, float x, float y, int pointer, KeyCode button) {
+        table.toFront();
         this.x = event.stageX;
         this.y = event.stageY;
         dragging = false;
@@ -35,7 +42,7 @@ public class DragListener extends InputListener {
         if (!dragging) {
             if (Tmp.v1.set(dx, dy).len() < 10) return;
             dragging = true;
-            Core.scene.cancelTouchFocusExcept(this, table);
+            Core.scene.cancelTouchFocusExcept(this, frag);
         }
         this.x += dx;
         this.y += dy;

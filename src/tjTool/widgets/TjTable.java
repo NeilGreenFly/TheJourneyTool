@@ -32,6 +32,8 @@ import static mindustry.Vars.control;
 import static mindustry.Vars.ui;
 import static mindustry.ui.Styles.none;
 import static mindustry.ui.Styles.outlineLabel;
+import static tjTool.core.TjVars.*;
+import static tjTool.world.LazyGetter.*;
 import static tjTool.world.Range.*;
 import static tjTool.world.graphics.TjDraw.rainbow;
 
@@ -77,8 +79,6 @@ import static tjTool.world.graphics.TjDraw.rainbow;
 
 @SuppressWarnings("unused")
 public final class TjTable {
-    public static final float uiSize = 44f;
-    public static final float iconSize = 32f;
 
     public static Button.ButtonStyle style = new Button.ButtonStyle() {{
         down = none;
@@ -155,17 +155,6 @@ public final class TjTable {
         public void build(@Nullable Block block, Table table, boolean closeSelect) {
             table.left();
             Table frame = new Table().top().left(); // .background(Styles.black6)
-            ScrollPane panel = new ScrollPane(frame, Styles.smallPane);
-            panel.setScrollingDisabled(true, false);
-            panel.setOverscroll(false, false);
-
-            panel.exited(() -> {
-                if (panel.hasScroll()) Core.scene.setScrollFocus(null);
-            });
-            if (block != null) {
-                panel.setScrollYForce(block.selectScroll);
-                panel.update(() -> block.selectScroll = panel.getScrollY());
-            }
 
             table.table(list -> {
                 ButtonGroup<ImageButton> listGroup = new ButtonGroup<>();
@@ -176,7 +165,15 @@ public final class TjTable {
                 list.getChildren().get(0).fireClick();
             }).top();
             table.image().width(5).color(Pal.gray).growY().padRight(10);
-            table.add(panel).size(uiSize * 8 + 10, uiSize * 6);
+            table.pane(Styles.smallPane, frame).with(it -> {
+                it.setScrollingDisabled(true, false);
+                it.setOverscroll(false, false);
+                it.exited(() -> clearScrollFocus(it));
+                if (block != null) {
+                    it.setScrollYForce(block.selectScroll);
+                    it.update(() -> block.selectScroll = it.getScrollY());
+                }
+            }).size(uiSize * 8 + 10, uiSize * 6);
         }
     }
 

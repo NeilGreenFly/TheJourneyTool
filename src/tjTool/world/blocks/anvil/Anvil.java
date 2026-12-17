@@ -29,7 +29,7 @@ import tjTool.world.graphics.TjColor;
 
 import static arc.math.geom.Geometry.d8edge;
 import static mindustry.Vars.*;
-import static tjTool.widgets.TjTable.uiSize;
+import static tjTool.core.TjVars.uiSize;
 import static tjTool.world.LazyGetter.*;
 import static tjTool.world.graphics.AnvilRingRender.*;
 import static tjTool.world.graphics.TjDraw.beacon;

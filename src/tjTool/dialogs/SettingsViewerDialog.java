@@ -20,7 +20,7 @@ import tjTool.world.graphics.TjColor;
 import tjTool.world.graphics.TjDraw;
 
 import static mindustry.Vars.*;
-import static tjTool.widgets.TjTable.*;
+import static tjTool.core.TjVars.*;
 import static tjTool.world.Bundle.at;
 import static tjTool.world.LazyGetter.*;
 

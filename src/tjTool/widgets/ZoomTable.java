@@ -19,7 +19,7 @@ import mindustry.world.Block;
 import mindustry.world.blocks.ItemSelection;
 
 import static mindustry.Vars.ui;
-import static tjTool.widgets.TjTable.*;
+import static tjTool.core.TjVars.*;
 import static tjTool.world.LazyGetter.*;
 
 /**
@@ -80,7 +80,7 @@ public class ZoomTable<T extends ZoomTable.Entry> extends Table {
             p.button(Icon.rightOpen, Styles.clearNonei, iconSize, () -> changePageBy(1)).size(uiSize).tooltip("+1", true).get().setDisabled(() -> page >= seqSize() / maxEntry);
             p.button(Icon.rightOpen, Styles.clearNonei, iconSize, () -> changePageBy(5)).size(uiSize).tooltip("+5", true).get().setDisabled(() -> page >= seqSize() / maxEntry);
         }, () -> hasSeq() && seq.size > maxEntry).with(it -> it.setEnforceMinSize(true)).left().row();
-        add(new ScrollPane(content, Styles.smallPane)).with(it -> {
+        pane(Styles.smallPane, content).with(it -> {
             it.setScrollingDisabled(true, false);
             it.setOverscroll(false, false);
             it.exited(() -> clearScrollFocus(it));

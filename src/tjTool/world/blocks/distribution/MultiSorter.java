@@ -24,6 +24,7 @@ import tjTool.world.Serialize;
 import tjTool.world.blocks.TjBlock;
 
 import static mindustry.Vars.*;
+import static tjTool.core.TjVars.*;
 import static tjTool.widgets.TjTable.*;
 import static tjTool.world.LazyGetter.*;
 

@@ -9,7 +9,7 @@ import arc.scene.ui.layout.Table;
 import arc.util.Nullable;
 import mindustry.ui.Styles;
 
-import static tjTool.widgets.TjTable.*;
+import static tjTool.core.TjVars.*;
 import static tjTool.world.LazyGetter.*;
 
 /**

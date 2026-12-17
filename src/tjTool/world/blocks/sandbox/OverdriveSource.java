@@ -37,7 +37,6 @@ import java.nio.ByteBuffer;
 
 import static mindustry.Vars.*;
 import static tjTool.core.TjVars.*;
-import static tjTool.widgets.TjTable.*;
 import static tjTool.world.LazyButton.*;
 import static tjTool.world.LazyGetter.*;
 import static tjTool.world.graphics.TjDraw.rainbow;

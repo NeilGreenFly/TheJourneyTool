@@ -17,7 +17,7 @@ import mindustry.ui.Styles;
 import mindustry.world.Block;
 import mindustry.world.blocks.ItemSelection;
 
-import static tjTool.widgets.TjTable.*;
+import static tjTool.core.TjVars.*;
 import static tjTool.world.LazyButton.*;
 import static tjTool.world.LazyGetter.*;
 

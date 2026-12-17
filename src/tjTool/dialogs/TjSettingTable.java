@@ -12,7 +12,7 @@ import tjTool.widgets.FLabelDebugTable;
 import static arc.Core.settings;
 import static mindustry.Vars.ui;
 import static tjTool.TheJourney.theJourney;
-import static tjTool.widgets.TjTable.*;
+import static tjTool.core.TjVars.*;
 import static tjTool.world.Bundle.at;
 import static tjTool.world.LazyGetter.apply;
 

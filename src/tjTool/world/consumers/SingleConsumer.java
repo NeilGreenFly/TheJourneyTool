@@ -7,7 +7,7 @@ import mindustry.type.LiquidStack;
 import mindustry.ui.ReqImage;
 
 import static mindustry.world.meta.StatValues.stack;
-import static tjTool.widgets.TjTable.iconSize;
+import static tjTool.core.TjVars.iconSize;
 import static tjTool.world.Range.*;
 
 public class SingleConsumer extends BaseConsumer {

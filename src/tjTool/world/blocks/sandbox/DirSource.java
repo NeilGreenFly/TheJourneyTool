@@ -43,6 +43,8 @@ import mindustry.world.draw.*;
 import mindustry.world.modules.*;
 import tjTool.core.TjStat;
 import tjTool.widgets.DynamicTable;
+import tjTool.widgets.GridTable;
+import tjTool.widgets.Window;
 import tjTool.world.graphics.*;
 
 import static mindustry.Vars.*;
@@ -101,6 +103,7 @@ public class DirSource extends BaseSource {
         public int overdrive = -1;
         public float heat;
         private float length;
+        private @Nullable Window window;
 
         public Layout layout = new Layout(this).with(
                 new Page(Icon.wrench).with(Selection.unlockableContent(() -> content.blocks().select(block -> targetBuild instanceof BaseTurret.BaseTurretBuild && block instanceof BaseTurret && block.size == getTarget().size).as(), this::getTarget)), // use ::as will throw NullPointerException.
@@ -186,6 +189,7 @@ public class DirSource extends BaseSource {
             coolantSeq.clear();
             if (!checkBuild(targetBuild = front())) {
                 deselect();
+                let(window, Window::destroy);
                 targetBuild = null;
                 ammo = null;
                 coolant = null;
@@ -257,7 +261,7 @@ public class DirSource extends BaseSource {
                         in.image(icon).size(uiSize).tooltip(tooltip, true);
                         in.image(Icon.cancel);
                         in.add();
-                    } else singleConfig(in, icon, tooltip, single -> eachRow(single, ammoSeq, it -> single.add(lazyButton(
+                    } else singleConfig(in, icon, tooltip, single -> ammoSeq.each(it -> single.add(lazyButton(
                             it.uiIcon, () -> it == ammo, v -> configAll(() -> ammo = v ? it : null)))
                             .tooltip(it.emoji() + it.localizedName, true)),
                             () -> ammo = null, null);
@@ -265,13 +269,13 @@ public class DirSource extends BaseSource {
                             .visible(() -> commandPos != null).tooltip("@stance.stop").row();
                 }
                 if (coolantSeq.any()) {
-                    singleConfig(in, Icon.star, bundle("config-boost"), single -> eachRow(single, coolantSeq, it -> single.add(lazyButton(
+                    singleConfig(in, Icon.star, bundle("config-boost"), single -> coolantSeq.each(it -> single.add(lazyButton(
                             it.uiIcon, () -> it == coolant, v -> configAll(() -> coolant = v ? it : null)))
                             .tooltip(getTarget() instanceof ReloadTurret reloadTurret ? it.emoji() + it.localizedName + "\n" + TjStat.boosters(reloadTurret, true, it) : it.localizedName, true)),
                             () -> coolant = null, () -> coolant = coolantSeq.max(v -> v.heatCapacity)).row();
                 }
                 if (consumeSeq.any()) {
-                    singleConfig(in, Icon.download, bundle("config-consumes"), single -> eachRow(single, consumeSeq, showConsumes(single, getTarget())), null, null).row();
+                    singleConfig(in, Icon.download, bundle("config-consumes"), single -> consumeSeq.each(showConsumes(single, getTarget())), null, null).row();
                 }
                 if (getTarget(it -> it.canOverdrive)) {
                     singleConfig(in, Icon.effect, bundle("config-overdrive"), single -> {
@@ -285,18 +289,10 @@ public class DirSource extends BaseSource {
 
         private Table singleConfig(Table table, Drawable drawable, String tooltip, Cons<Table> builder, @Nullable Runnable reset, @Nullable Runnable favorite) {
             table.image(drawable).size(uiSize).tooltip(tooltip, true);
-            table.table(reset != null ? Styles.black5 : Styles.black3, t -> builder.get(apply(t.left(), it -> it.defaults().size(uiSize)))).grow();
+            table.add(new GridTable(8).by(t -> builder.get(apply(t.background(reset != null ? Styles.black5 : Styles.black3).left(), it -> it.defaults().size(uiSize))))).grow();
             if (reset != null) table.add(lazyButton(Icon.undo, neverChecked, ignore -> configAll(reset))).size(uiSize).tooltip("@table.reset", true);
             if (favorite != null) table.add(lazyButton(Icon.star, neverChecked, ignore -> configAll(favorite))).size(uiSize).tooltip("@table.favorite", true);
             return table;
-        }
-
-        private static <T> void eachRow(Table table, Seq<T> seq, Cons<T> cons) {
-            final int count = 8;
-            forEach(seq, (i, t) -> {
-                cons.get(t);
-                if (i % count == count - 1) table.row();
-            });
         }
 
         /**
@@ -353,14 +349,28 @@ public class DirSource extends BaseSource {
                             Events.fire(new EventType.BlockInfoEvent());
                         }).tooltip("@info.title", true).size(uiSize).row();
                         list.button(Icon.wrench, Styles.clearNonei, () -> {
-                            root.background(null).clear();
-                            leftList(root, t -> t.button(Icon.undo, Styles.clearNonei, this::rebuildConfigFrag).tooltip("@back", true).size(uiSize));
-                            root.table(Tex.pane, t -> layout.build(block, t, false));
-                            root.pack();
+                            table.background(null).clear();
+                            leftList(table, t -> t.button(Icon.undo, Styles.clearNonei, this::rebuildConfigFrag).tooltip("@back", true).size(uiSize));
+                            table.table(Tex.pane, t -> layout.build(block, t, false));
+                            table.pack();
                         }).tooltip(getTarget(BaseTurret.class::isInstance) ? Core.bundle.format("table.change-turret", getTarget().size) : "...", true).size(uiSize).row();
                         rebuildButton(list).row();
                     }).padRight(8).top();
                     frame.image(new TextureRegion(getTarget().uiIcon)).tooltip(getTarget().localizedName, true).size(100f).pad(10f);
+                    frame.table(Styles.black6, list -> list.button(Icon.tag, Styles.clearNonei, () -> {
+                        deselect();
+                        let(window, Window::destroy);
+                        window = Window.window(top -> {
+                            top.image(region).size(iconSize).pad(10);
+                            top.add(getTarget() + ": (" + targetBuild.tile.x + ", " + targetBuild.tile.y + ")").color(Color.gray);
+                        }, this::content).applyWith(it -> it
+                                .destroyed(() -> window = null)
+                                .update(() -> { if (!state.isGame() || dead || !checkBuild(targetBuild)) it.destroy(); })
+                                .visible(() -> !ui.paused.isShown()));
+                        window.resize();
+                        window.pack();
+                        targetBuild.updateTableAlign(window);
+                    }).size(uiSize).row()).padLeft(8).top();
                     frame.image().color(Pal.gray).width(4).pad(-9, 8, -9, 8).growY();
                     frame.table(this::content).grow().row();
                 }).left().row();
