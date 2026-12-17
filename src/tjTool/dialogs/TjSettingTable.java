@@ -40,7 +40,7 @@ public final class TjSettingTable {
                         t.left().defaults().size(uiSize);
                         t.button("TJ", Styles.cleart, TjDialog.updateDialog::show);
                         t.button(Icon.logic, Styles.clearNonei, TjDialog.blockListDialog::show);
-                        t.button(Icon.settings, Styles.clearNonei, SettingsViewerDialog::show);
+                        t.button(Icon.settings, Styles.clearNonei, TjDialog.settingsViewerDialog::show);
                     }).padBottom(20).row();
                     table.add(new FLabelDebugTable()).growX().row();
                 }).top().growX().padTop(50);

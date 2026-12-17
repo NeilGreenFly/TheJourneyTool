@@ -1,30 +1,35 @@
 package tjTool.widgets;
 
 import arc.Core;
+import arc.func.Boolp;
 import arc.graphics.g2d.TextureRegion;
 import arc.scene.event.Touchable;
+import arc.scene.style.Drawable;
+import arc.scene.ui.Dialog;
 import arc.scene.ui.ImageButton;
 import arc.scene.ui.layout.Collapser;
 import arc.scene.ui.layout.Table;
 import arc.util.Align;
+import arc.util.Nullable;
 import arc.util.Tmp;
 import mindustry.Vars;
 import mindustry.gen.Icon;
 import mindustry.gen.Tex;
 import mindustry.ui.Styles;
-import tjTool.dialogs.SettingsViewerDialog;
 import tjTool.dialogs.TjDialog;
 import tjTool.event.DragListener;
 
 import static tjTool.TheJourney.theJourney;
-import static tjTool.event.DragListener.checkPosition;
 import static tjTool.core.TjVars.iconSize;
 import static tjTool.core.TjVars.uiSize;
+import static tjTool.event.DragListener.checkPosition;
 
 public final class FloatingBall {
     public static TopGroup topGroup = new TopGroup();
     public static Table root;
     public static boolean runaway;
+
+    private static @Nullable Window window;
 
     public static void load() {
         root = new Table(Tex.paneLeft, it -> {
@@ -49,14 +54,28 @@ public final class FloatingBall {
     private static void inner() {
         var collapser = new Collapser(it -> {
             it.defaults().size(uiSize);
-            it.button(Icon.logic, Styles.clearNonei, TjDialog.blockListDialog::show).row();
-            it.button(Icon.settings, Styles.clearNonei, SettingsViewerDialog::show).row();
+            addButton(it, Icon.logic, TjDialog.blockListDialog);
+            addButton(it, Icon.settings, TjDialog.settingsViewerDialog);
+            addButton(it, Icon.edit, () -> {
+                if (window == null) window = Window.window("FLabel Debug", table ->
+                        table.add(new FLabelDebugTable()).minWidth(400).growX()).applyWith(w ->
+                        w.setPosition(root.getX(Align.right), root.getY(Align.top), Align.topLeft)).destroyed(() -> window = null);
+                else window.destroy();
+            }, () -> window != null);
         }, true);
         root.add(new ImageButton(new TextureRegion(theJourney.iconTexture), Styles.clearNoneTogglei)).with(it -> {
             it.resizeImage(iconSize);
             it.clicked(() -> collapser.setCollapsed(!it.isChecked(), false));
         }).size(44).row();
         root.add(collapser).row();
+    }
+
+    private static void addButton(Table table, Drawable icon, Dialog dialog) {
+        addButton(table, icon, dialog::toggle, dialog::isShown);
+    }
+
+    private static void addButton(Table table, Drawable icon, Runnable listener, Boolp isChecked) {
+        table.button(icon, Styles.clearNoneTogglei, listener).with(b -> b.update(() -> b.setChecked(isChecked.get()))).row();
     }
 
     private static void runaway(Table table) {

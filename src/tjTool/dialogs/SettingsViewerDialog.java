@@ -14,7 +14,6 @@ import mindustry.ctype.UnlockableContent;
 import mindustry.gen.Icon;
 import mindustry.graphics.Pal;
 import mindustry.ui.Styles;
-import mindustry.ui.dialogs.BaseDialog;
 import tjTool.widgets.ZoomTable;
 import tjTool.world.graphics.TjColor;
 import tjTool.world.graphics.TjDraw;
@@ -24,35 +23,21 @@ import static tjTool.core.TjVars.*;
 import static tjTool.world.Bundle.at;
 import static tjTool.world.LazyGetter.*;
 
-@SuppressWarnings("unused")
-public class SettingsViewerDialog {
+public final class SettingsViewerDialog extends ClosableDialog {
 
-    public static BaseDialog dialog;
     public static boolean showMods = true;
 
     private static String tmp;
 
-    private static Seq<ModEntry> modSeq;
-    private static Seq<SettingEntry> planetsSeq;
-    private static Seq<SettingEntry> saveSeq;
-    private static Seq<SettingEntry> hiscoreSeq;
-    private static Seq<SettingEntry> usidSeq;
-    private static Seq<SettingEntry> arcSeq;
-    private static Seq<SettingEntry> defaultSeq;
+    private static final Seq<ModEntry> modSeq;
+    private static final Seq<SettingEntry> planetsSeq;
+    private static final Seq<SettingEntry> saveSeq;
+    private static final Seq<SettingEntry> hiscoreSeq;
+    private static final Seq<SettingEntry> usidSeq;
+    private static final Seq<SettingEntry> arcSeq;
+    private static final Seq<SettingEntry> defaultSeq;
 
-    public static void show() {
-        if (dialog == null) {
-            init();
-            build();
-        }
-        dialog.show();
-    }
-
-    private static void init() {
-        dialog = new BaseDialog("Settings\n这里非常危险, 在没有把握的情况下请立刻离开这里 !");
-        dialog.addCloseButton();
-        dialog.buttons.button("@quit", Icon.exit, Core.app::exit).size(210, 64);
-
+    static {
         var preMod = new KeySeq("mod", 10, key -> key.startsWith("mod-"));
         var preReq = new KeySeq("req", 1000, key -> key.startsWith("req-"));
         var preUnlocked = new KeySeq("unlocked", 1000, key -> key.endsWith("-unlocked"));
@@ -126,13 +111,14 @@ public class SettingsViewerDialog {
         });
     }
 
-    private static void build() {
-        dialog.cont.clearChildren();
-        dialog.cont.top().left().button(Icon.undo, Styles.clearNonei, iconSize, () -> showMods = !showMods).top().left();
-        build(dialog.cont.table().get().top().left());
+    public SettingsViewerDialog() {
+        super("Settings\n这里非常危险, 在没有把握的情况下请立刻离开这里 !");
+        addExitButton();
+        cont.top().left().button(Icon.undo, Styles.clearNonei, iconSize, () -> showMods = !showMods).top().left();
+        cont.table(it -> build(it.top().left()));
     }
 
-    private static void build(Table content) {
+    private void build(Table content) {
         content.defaults().top().left();
         content.collapser(table -> {
             table.defaults().top().left();
@@ -254,10 +240,6 @@ public class SettingsViewerDialog {
             super(pre);
         }
 
-        public OtherEntry(String name) {
-            super(name);
-        }
-
         @Override
         public <T extends ZoomTable.Entry> void clicked(ZoomTable<T> table) {
             ui.showConfirm("创建新的模组条目 (需要重启)", "模组条目的识别依赖于以\"mod-\"起始的配置，但是由于部分相关配置不会在加载模组后自动注册，因此部分模组即使加载过也不能被识别到，所幸它们的相关配置仍然保留于此，您可以手动注册模组启用配置，在重启后即可查看此模组条目的相关配置了。\n当然您也可以放弃注册，通过搜索过滤查询该模组的相关配置。\n放心，注册名称填写错误后您可以随时回来移除它们...但是请确保名称是合法的，故意使用一些可能导致异常的特殊字符我们概不负责。\n\n仅需填入模组名称，我们会帮您补全\"mod-[accent]name[]-enabled\"\n[red]自动填充的名称可能并不完整，如有缺失请自行补全。[]", () -> {
@@ -336,11 +318,12 @@ public class SettingsViewerDialog {
         }));
         else apply(new Dialog(title), it -> {
             it.cont.margin(30).add(text).padRight(6f);
-            TextField field = it.cont.field(def, t -> {}).size(330f, 50f).get();
-            field.setMaxLength(textLength);
-            field.setFilter(isFloat ? TextField.TextFieldFilter.floatsOnly : TextField.TextFieldFilter.digitsOnly);
-            field.setCursorPosition(def.length());
-            Core.scene.setKeyboardFocus(field);
+            TextField field = it.cont.field(def, ignore -> {}).size(330f, 50f).with(f -> {
+                f.setMaxLength(textLength);
+                f.setFilter(isFloat ? TextField.TextFieldFilter.floatsOnly : TextField.TextFieldFilter.digitsOnly);
+                f.setCursorPosition(def.length());
+                Core.scene.setKeyboardFocus(f);
+            }).get();
 
             it.buttons.defaults().size(120, 54).pad(4);
             it.buttons.button("@cancel", () -> {
@@ -350,7 +333,7 @@ public class SettingsViewerDialog {
             it.buttons.button("@ok", () -> {
                 confirmed.get(field.getText());
                 it.hide();
-            }).disabled(b -> field.getText().isEmpty());
+            }).disabled(ignore -> field.getText().isEmpty());
 
             it.closeOnBack(closed);
             it.keyDown(KeyCode.enter, () -> {

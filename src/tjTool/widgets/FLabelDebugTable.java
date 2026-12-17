@@ -42,7 +42,7 @@ public final class FLabelDebugTable extends Table {
                 }).margin(5).growX().tooltip(tooltip -> tooltip.background(Tex.paneLeft)
                         .add(new FLabel(startToken(token) + token + "-" + token)));
                 if (i % 2 == 1) q.row();
-            })).colspan(2).growX().row();
+            })).colspan(3).growX().row();
         }).growX().row();
     }
 

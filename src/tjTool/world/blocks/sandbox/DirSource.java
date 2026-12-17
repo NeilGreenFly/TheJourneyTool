@@ -367,7 +367,6 @@ public class DirSource extends BaseSource {
                                 .destroyed(() -> window = null)
                                 .update(() -> { if (!state.isGame() || dead || !checkBuild(targetBuild)) it.destroy(); })
                                 .visible(() -> !ui.paused.isShown()));
-                        window.resize();
                         window.pack();
                         targetBuild.updateTableAlign(window);
                     }).size(uiSize).row()).padLeft(8).top();

@@ -1,19 +1,14 @@
 package tjTool.dialogs;
 
-import arc.Core;
 import mindustry.content.TechTree;
 import mindustry.ctype.UnlockableContent;
 import mindustry.gen.Icon;
-import mindustry.ui.dialogs.BaseDialog;
 import tjTool.widgets.TjDrawable;
 
 import static arc.Core.settings;
 import static mindustry.Vars.*;
 
-@SuppressWarnings("unused")
-public class DebugDialog {
-
-    public static BaseDialog dialog;
+public final class DebugDialog extends ClosableDialog {
 
     public static Runnable clearResearch = () -> ui.showConfirm(
             "@confirm", "@settings.clearresearch.confirm", () -> {
@@ -25,21 +20,10 @@ public class DebugDialog {
                 settings.remove("unlocks");
             });
 
-    public static void show() {
-        if (dialog == null) init();
-        rebuild();
-        dialog.show();
-    }
-
-    private static void init() {
-        dialog = new BaseDialog("Debug");
-        dialog.addCloseButton();
-        dialog.buttons.button("@quit", Icon.exit, Core.app::exit).size(210, 64);
-    }
-
-    private static void rebuild() {
-        dialog.cont.clearChildren();
-        dialog.cont.table(TjDrawable.frame, table -> {
+    public DebugDialog() {
+        super("Debug");
+        addExitButton();
+        cont.table(TjDrawable.frame, table -> {
             table.defaults().width(200);
             table.button("@database", Icon.book, ui.database::show).row();
             table.button("@research", Icon.tree, ui.research::show).row();
@@ -49,5 +33,4 @@ public class DebugDialog {
             })).row();
         }).margin(66).row();
     }
-
 }

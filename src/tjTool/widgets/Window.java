@@ -20,6 +20,7 @@ import arc.util.Align;
 import arc.util.Nullable;
 import mindustry.Vars;
 import mindustry.gen.Icon;
+import mindustry.gen.Iconc;
 import mindustry.gen.Tex;
 import mindustry.ui.Styles;
 import tjTool.event.DragListener;
@@ -45,7 +46,7 @@ public class Window extends Table {
     protected @Nullable Runnable destroyed;
 
     public static Window window(String title, Cons<Table> content) {
-        return new Window(top -> top.add("> " + title), content);
+        return new Window(top -> top.add(Iconc.rightOpen + " " + title).color(Color.gray).pad(10), content);
     }
 
     public static Window window(Cons<Table> buildTop, Cons<Table> content) {
@@ -67,7 +68,7 @@ public class Window extends Table {
                     }).size(minWidth, minHeight), false) {
                         @Override
                         public float getPrefWidth() {
-                            return isCollapsed() ? 0 : super.getPrefWidth();
+                            return isCollapsed() ? minWidth : super.getPrefWidth();
                         }
                     };
                     table.table(Tex.whiteui, top -> {
@@ -107,6 +108,8 @@ public class Window extends Table {
                     resize.image().color(padColor).size(pad).with(it -> it.addListener(resizeListener(it, Align.bottomRight)));
                 })
         ).grow();
+        resize();
+        cell.getTable().invalidateHierarchy();
     }
 
     public void destroy() {

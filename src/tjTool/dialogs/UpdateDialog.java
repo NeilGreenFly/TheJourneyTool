@@ -6,7 +6,6 @@ import arc.scene.ui.layout.Table;
 import mindustry.gen.Icon;
 import mindustry.graphics.Pal;
 import mindustry.ui.Styles;
-import mindustry.ui.dialogs.BaseDialog;
 import tjTool.core.TjBundle;
 import tjTool.world.Range;
 
@@ -14,7 +13,7 @@ import static tjTool.TheJourney.theJourney;
 import static tjTool.core.TjVars.*;
 import static tjTool.world.LazyGetter.*;
 
-public class UpdateDialog extends BaseDialog {
+public final class UpdateDialog extends ClosableDialog {
     private final Table frame = new Table().top().left();
 
     /**
@@ -35,10 +34,9 @@ public class UpdateDialog extends BaseDialog {
 
     public UpdateDialog() {
         super(TjBundle.getThis("saying"));
-        addCloseButton();
         cont.table(table -> {
             // table.button("=", SettingsViewerDialog::show).row();
-            table.button("-", DebugDialog::show).row();
+            table.button("-", TjDialog.debugDialog::show).row();
         }).top().get().color.a(0.2f); // debug
         init();
         cont.table(table -> {

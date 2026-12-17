@@ -10,7 +10,6 @@ import mindustry.gen.Tex;
 import mindustry.mod.Mods.LoadedMod;
 import mindustry.type.Category;
 import mindustry.ui.Styles;
-import mindustry.ui.dialogs.BaseDialog;
 import mindustry.world.Block;
 import tjTool.world.Range;
 
@@ -18,13 +17,12 @@ import static mindustry.Vars.*;
 import static tjTool.core.TjVars.uiSize;
 import static tjTool.world.LazyGetter.let;
 
-public final class BlockListDialog extends BaseDialog {
+public final class BlockListDialog extends ClosableDialog {
     public LoadedMod mod;
     public Category cat;
 
     public BlockListDialog() {
         super("建筑列表逻辑生成器");
-        addCloseButton();
         cont.defaults().fillY();
         cont.table(Tex.paneLeft, root -> root.top().pane(pane ->
                 mods.eachEnabled(loadedMod -> pane.button(button -> {
