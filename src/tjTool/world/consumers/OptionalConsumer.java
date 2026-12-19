@@ -11,7 +11,6 @@ import mindustry.type.LiquidStack;
  * 很遗憾这是绝无可能被接受的, 而且为每一个可选消耗都添加独立的进度维护也是不太能被接受的, 尽管无可否认的是这的确有一定的可行性,
  * 但我们更愿意接受更好的方案.
  */
-@SuppressWarnings("unused")
 public class OptionalConsumer extends BaseConsumer { // TODO 还没写完
     public float efficiency = 2;
 

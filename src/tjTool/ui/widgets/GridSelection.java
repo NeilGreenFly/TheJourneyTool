@@ -1,4 +1,4 @@
-package tjTool.widgets;
+package tjTool.ui.widgets;
 
 import arc.func.*;
 import arc.graphics.Color;
@@ -16,8 +16,9 @@ import mindustry.gen.Tex;
 import mindustry.ui.Styles;
 import mindustry.world.Block;
 import mindustry.world.blocks.ItemSelection;
+import tjTool.ui.TjBar;
 
-import static tjTool.core.TjVars.*;
+import static tjTool.TjVars.*;
 import static tjTool.world.LazyButton.*;
 import static tjTool.world.LazyGetter.*;
 

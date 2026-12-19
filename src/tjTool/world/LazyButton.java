@@ -9,14 +9,13 @@ import arc.scene.ui.layout.Table;
 import arc.util.Nullable;
 import mindustry.ui.Styles;
 
-import static tjTool.core.TjVars.*;
+import static tjTool.TjVars.*;
 import static tjTool.world.LazyGetter.*;
 
 /**
  * 这还不够 Lazy, 等我回来优化...
  * @author NeilGreenFly
  */
-@SuppressWarnings("unused")
 public final class LazyButton {
 
     public static Boolp neverChecked = () -> false;

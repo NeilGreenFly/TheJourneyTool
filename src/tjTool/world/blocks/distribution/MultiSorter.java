@@ -19,13 +19,13 @@ import mindustry.ui.Styles;
 import mindustry.world.Tile;
 import mindustry.world.meta.BlockGroup;
 import tjTool.content.TjSettings;
-import tjTool.widgets.GridSelection;
+import tjTool.ui.widgets.GridSelection;
 import tjTool.world.Serialize;
 import tjTool.world.blocks.TjBlock;
 
 import static mindustry.Vars.*;
-import static tjTool.core.TjVars.*;
-import static tjTool.widgets.TjTable.*;
+import static tjTool.TjVars.*;
+import static tjTool.ui.widgets.TjTable.*;
 import static tjTool.world.LazyGetter.*;
 
 public class MultiSorter extends TjBlock {

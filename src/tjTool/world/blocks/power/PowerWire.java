@@ -15,7 +15,7 @@ import tjTool.world.AutoTile;
 
 import static mindustry.world.blocks.power.PowerNode.makeBatteryBalance;
 import static mindustry.world.blocks.power.PowerNode.makePowerBalance;
-import static tjTool.core.TjVars.halfSize;
+import static tjTool.TjVars.halfSize;
 import static tjTool.world.Range.forRange;
 
 /** Stay tuned */

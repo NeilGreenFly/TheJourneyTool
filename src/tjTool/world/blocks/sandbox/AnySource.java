@@ -25,8 +25,8 @@ import mindustry.world.meta.BlockGroup;
 
 import static mindustry.Vars.*;
 import static mindustry.graphics.Layer.*;
-import static tjTool.core.TjVars.*;
-import static tjTool.widgets.TjTable.*;
+import static tjTool.TjVars.*;
+import static tjTool.ui.widgets.TjTable.*;
 import static tjTool.world.LazyButton.*;
 import static tjTool.world.LazyGetter.*;
 

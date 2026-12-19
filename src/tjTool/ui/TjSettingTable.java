@@ -1,4 +1,4 @@
-package tjTool.dialogs;
+package tjTool.ui;
 
 import arc.func.Cons;
 import arc.scene.style.Drawable;
@@ -7,12 +7,13 @@ import mindustry.gen.Icon;
 import mindustry.ui.Styles;
 import mindustry.ui.dialogs.SettingsMenuDialog;
 import mindustry.ui.dialogs.SettingsMenuDialog.*;
-import tjTool.widgets.FLabelDebugTable;
+import tjTool.ui.dialogs.TjDialog;
+import tjTool.ui.widgets.FLabelDebugTable;
 
 import static arc.Core.settings;
 import static mindustry.Vars.ui;
 import static tjTool.TheJourney.theJourney;
-import static tjTool.core.TjVars.*;
+import static tjTool.TjVars.*;
 import static tjTool.world.Bundle.at;
 import static tjTool.world.LazyGetter.apply;
 
@@ -26,6 +27,7 @@ public final class TjSettingTable {
     public static final Setting alwaysShowFPS = new Setting("always-show-fps");
     public static final Setting buttonDrop = new Setting("button-drop");
     public static final Setting floatingBall = new Setting("floating-ball");
+    public static final Setting cursorReferenceLines = new Setting("cursor-reference-lines");
 
     public static void load() {
         // 原本是可以直接调用 addCategory(...) 的, 但是我需要在后面追加一些不属于设置的部分,

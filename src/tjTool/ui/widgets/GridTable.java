@@ -1,4 +1,4 @@
-package tjTool.widgets;
+package tjTool.ui.widgets;
 
 import arc.func.Cons;
 import arc.scene.Element;

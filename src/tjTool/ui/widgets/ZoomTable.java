@@ -1,4 +1,4 @@
-package tjTool.widgets;
+package tjTool.ui.widgets;
 
 import arc.func.Boolp;
 import arc.func.Cons;
@@ -19,7 +19,7 @@ import mindustry.world.Block;
 import mindustry.world.blocks.ItemSelection;
 
 import static mindustry.Vars.ui;
-import static tjTool.core.TjVars.*;
+import static tjTool.TjVars.*;
 import static tjTool.world.LazyGetter.*;
 
 /**

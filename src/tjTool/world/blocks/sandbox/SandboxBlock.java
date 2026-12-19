@@ -12,8 +12,8 @@ import mindustry.graphics.Layer;
 import mindustry.type.Item;
 import mindustry.type.Liquid;
 import mindustry.world.meta.Env;
-import tjTool.core.TjStat;
-import tjTool.widgets.TjBar;
+import tjTool.ui.TjBar;
+import tjTool.world.TjStat;
 import tjTool.world.blocks.TjBlock;
 import tjTool.world.graphics.TjDraw;
 

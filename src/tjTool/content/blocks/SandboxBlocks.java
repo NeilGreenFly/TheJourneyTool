@@ -11,6 +11,7 @@ import mindustry.world.Block;
 import mindustry.world.blocks.defense.*;
 import mindustry.world.blocks.liquid.LiquidBlock;
 import mindustry.world.draw.*;
+import tjTool.world.TjStat;
 import tjTool.world.draw.DrawBottom;
 import tjTool.world.blocks.sandbox.*;
 import tjTool.core.*;

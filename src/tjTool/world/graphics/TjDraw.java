@@ -18,11 +18,10 @@ import static arc.Core.camera;
 import static arc.math.geom.Geometry.*;
 import static mindustry.Vars.renderer;
 import static mindustry.Vars.tilesize;
-import static tjTool.core.TjVars.halfSize;
+import static tjTool.TjVars.halfSize;
 import static tjTool.world.LazyGetter.*;
 import static tjTool.world.Range.*;
 
-@SuppressWarnings("unused")
 public final class TjDraw {
 
     private static final Color c1 = new Color();

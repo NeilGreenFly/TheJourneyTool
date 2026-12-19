@@ -1,4 +1,4 @@
-package tjTool.widgets;
+package tjTool.ui.widgets;
 
 import arc.func.*;
 import arc.math.Mathf;
@@ -16,8 +16,8 @@ import mindustry.ui.Styles;
 import mindustry.world.Block;
 import mindustry.world.consumers.*;
 
-import static tjTool.core.TjVars.*;
-import static tjTool.widgets.TjTable.*;
+import static tjTool.TjVars.*;
+import static tjTool.ui.widgets.TjTable.*;
 import static tjTool.world.Range.*;
 
 /**

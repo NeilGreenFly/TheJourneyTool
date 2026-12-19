@@ -1,4 +1,4 @@
-package tjTool.core;
+package tjTool;
 
 import static mindustry.Vars.*;
 

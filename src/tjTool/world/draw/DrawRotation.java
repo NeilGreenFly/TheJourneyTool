@@ -7,7 +7,6 @@ import mindustry.world.Block;
 import static arc.Core.atlas;
 import static arc.math.geom.Geometry.d4;
 
-@SuppressWarnings("unused")
 public class DrawRotation extends DrawBase {
     public TextureRegion region0;
     public TextureRegion region1;

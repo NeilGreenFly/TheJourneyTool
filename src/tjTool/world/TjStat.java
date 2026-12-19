@@ -1,4 +1,4 @@
-package tjTool.core;
+package tjTool.world;
 
 import arc.flabel.FLabel;
 import arc.graphics.Color;
@@ -16,14 +16,15 @@ import mindustry.type.Liquid;
 import mindustry.ui.Styles;
 import mindustry.world.blocks.defense.turrets.ReloadTurret;
 import mindustry.world.meta.*;
+import tjTool.core.TjBundle;
 import tjTool.world.consumers.MultiConsumer;
 
 import static arc.util.Strings.autoFixed;
 import static mindustry.gen.Tex.*;
 import static mindustry.world.meta.StatCat.*;
 import static mindustry.world.meta.StatValues.withTooltip;
-import static tjTool.dialogs.TjDialog.*;
-import static tjTool.widgets.TjTable.*;
+import static tjTool.ui.dialogs.TjDialog.*;
+import static tjTool.ui.widgets.TjTable.*;
 import static tjTool.world.LazyGetter.*;
 import static tjTool.world.Range.*;
 

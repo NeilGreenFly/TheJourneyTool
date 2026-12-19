@@ -10,7 +10,6 @@ import mindustry.world.draw.DrawBlock;
 
 import static arc.Core.atlas;
 
-@SuppressWarnings("unused")
 public class DrawBottom extends DrawBlock {
     public TextureRegion region;
 

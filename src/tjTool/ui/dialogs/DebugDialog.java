@@ -1,9 +1,9 @@
-package tjTool.dialogs;
+package tjTool.ui.dialogs;
 
 import mindustry.content.TechTree;
 import mindustry.ctype.UnlockableContent;
 import mindustry.gen.Icon;
-import tjTool.widgets.TjDrawable;
+import tjTool.ui.TjTexture;
 
 import static arc.Core.settings;
 import static mindustry.Vars.*;
@@ -23,7 +23,7 @@ public final class DebugDialog extends ClosableDialog {
     public DebugDialog() {
         super("Debug");
         addExitButton();
-        cont.table(TjDrawable.frame, table -> {
+        cont.table(TjTexture.frame, table -> {
             table.defaults().width(200);
             table.button("@database", Icon.book, ui.database::show).row();
             table.button("@research", Icon.tree, ui.research::show).row();

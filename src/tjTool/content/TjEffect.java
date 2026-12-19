@@ -1,4 +1,4 @@
-package tjTool.core;
+package tjTool.content;
 
 import arc.graphics.g2d.*;
 import arc.math.geom.Vec2;
@@ -11,7 +11,7 @@ import static arc.Core.camera;
 import static arc.math.Angles.randLenVectors;
 import static mindustry.Vars.*;
 
-@SuppressWarnings("unused")
+/** @see mindustry.content.Fx */
 public class TjEffect {
 
     public static float z = 2f;

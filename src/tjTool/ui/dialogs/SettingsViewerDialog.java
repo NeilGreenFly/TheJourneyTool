@@ -1,4 +1,4 @@
-package tjTool.dialogs;
+package tjTool.ui.dialogs;
 
 import arc.Core;
 import arc.Input;
@@ -14,12 +14,12 @@ import mindustry.ctype.UnlockableContent;
 import mindustry.gen.Icon;
 import mindustry.graphics.Pal;
 import mindustry.ui.Styles;
-import tjTool.widgets.ZoomTable;
+import tjTool.ui.widgets.ZoomTable;
 import tjTool.world.graphics.TjColor;
 import tjTool.world.graphics.TjDraw;
 
 import static mindustry.Vars.*;
-import static tjTool.core.TjVars.*;
+import static tjTool.TjVars.*;
 import static tjTool.world.Bundle.at;
 import static tjTool.world.LazyGetter.*;
 

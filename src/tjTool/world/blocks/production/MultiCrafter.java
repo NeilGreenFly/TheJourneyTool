@@ -34,20 +34,20 @@ import mindustry.ui.Styles;
 import mindustry.world.blocks.heat.HeatConsumer;
 import mindustry.world.meta.BlockFlag;
 import mindustry.world.meta.Stat;
-import tjTool.widgets.TjBar;
+import tjTool.ui.*;
 import tjTool.world.blocks.TjBlock;
 import tjTool.world.consumers.*;
 
 import static arc.util.Strings.autoFixed;
 import static mindustry.Vars.*;
 import static mindustry.world.meta.StatValues.withTooltip;
-import static tjTool.core.TjStat.multiConsumersConfig;
-import static tjTool.core.TjVars.*;
-import static tjTool.dialogs.TjSettingTable.buttonDrop;
-import static tjTool.widgets.TjTable.*;
+import static tjTool.TjVars.*;
+import static tjTool.ui.TjSettingTable.buttonDrop;
+import static tjTool.ui.widgets.TjTable.stack;
 import static tjTool.world.LazyButton.*;
 import static tjTool.world.LazyGetter.*;
 import static tjTool.world.Range.*;
+import static tjTool.world.TjStat.multiConsumersConfig;
 
 public class MultiCrafter extends TjBlock {
     public static boolean showConsPower = false;
@@ -301,7 +301,7 @@ public class MultiCrafter extends TjBlock {
                             }).growX().row();
                         }
                     }),
-                    new Table(t -> forEach(multiConsumers.consumers, (i, consumer) -> t.add(new Button(style) {{
+                    new Table(t -> forEach(multiConsumers.consumers, (i, consumer) -> t.add(new Button(TjStyles.noneButton) {{
                         clicked(() -> {
                             if (currentConsumer != i) configure(i);
                         });

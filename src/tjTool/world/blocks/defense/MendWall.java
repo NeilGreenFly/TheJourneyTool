@@ -16,7 +16,7 @@ import mindustry.world.meta.Stat;
 import mindustry.world.meta.StatUnit;
 
 import static mindustry.Vars.*;
-import static tjTool.core.TjVars.halfSize;
+import static tjTool.TjVars.halfSize;
 
 public class MendWall extends Wall {
     public Color baseColor = Color.valueOf("#8CAAEB");

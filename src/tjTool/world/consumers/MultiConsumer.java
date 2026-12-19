@@ -34,7 +34,6 @@ public class MultiConsumer {
         return this;
     }
 
-    @SuppressWarnings("unused")
     public void multi(int multiplier) {
         this.multiplier = multiplier;
     }

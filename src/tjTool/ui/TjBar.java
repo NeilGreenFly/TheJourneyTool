@@ -1,4 +1,4 @@
-package tjTool.widgets;
+package tjTool.ui;
 
 import arc.Core;
 import arc.func.Func;

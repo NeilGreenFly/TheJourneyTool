@@ -1,7 +1,8 @@
-package tjTool.widgets;
+package tjTool.ui.window;
 
 import arc.Core;
 import arc.Graphics.Cursor.SystemCursor;
+import arc.func.Boolp;
 import arc.func.Cons;
 import arc.graphics.Color;
 import arc.input.KeyCode;
@@ -24,12 +25,13 @@ import mindustry.gen.Iconc;
 import mindustry.gen.Tex;
 import mindustry.ui.Styles;
 import tjTool.event.DragListener;
+import tjTool.ui.widgets.GridTable;
 
 import static arc.Core.graphics;
 import static arc.Graphics.Cursor;
-import static tjTool.core.TjVars.uiSize;
+import static tjTool.TjVars.uiSize;
 import static tjTool.event.DragListener.checkPosition;
-import static tjTool.widgets.FloatingBall.topGroup;
+import static tjTool.ui.window.FloatingBall.topGroup;
 import static tjTool.world.LazyGetter.*;
 
 public class Window extends Table {
@@ -39,18 +41,25 @@ public class Window extends Table {
     public static final float minWidth = 200;
     public static final float minHeight = 100;
 
+    protected boolean resizable = true;
+
     protected Cell<?> cell;
+    protected Boolp isNotCollapsed;
     protected Table topTable;
-    protected ImageButton button;
+    protected Table content = new Table().margin(10).top().left();
 
     protected @Nullable Runnable destroyed;
 
     public static Window window(String title, Cons<Table> content) {
-        return new Window(top -> top.add(Iconc.rightOpen + " " + title).color(Color.gray).pad(10), content);
+        return new Window(title, content);
     }
 
     public static Window window(Cons<Table> buildTop, Cons<Table> content) {
         return new Window(buildTop, content);
+    }
+
+    protected Window(String title, Cons<Table> content) {
+        this(top -> top.add(Iconc.rightOpen + " " + title).color(Color.gray).pad(10), content);
     }
 
     protected Window(Cons<Table> buildTop, Cons<Table> content) {
@@ -62,10 +71,10 @@ public class Window extends Table {
         stack(
                 new Table(Tex.paneLeft, table -> {
                     table.margin(0, 10, 0, 0).top().left();
-                    var collapser = new Collapser(t -> cell = t.pane(main -> content.get(main.margin(10).top().left())).with(it -> {
+                    var collapser = new Collapser(t -> cell = t.pane(this.content).with(it -> {
                         it.setOverscroll(false, false);
                         it.exited(() -> clearScrollFocus(it));
-                    }).size(minWidth, minHeight), false) {
+                    }).size(minWidth, minHeight).grow(), false) {
                         @Override
                         public float getPrefWidth() {
                             return isCollapsed() ? minWidth : super.getPrefWidth();
@@ -76,12 +85,13 @@ public class Window extends Table {
                         top.touchable = Touchable.enabled;
                         top.addListener(new DragListener(this, top));
                         top.table(buildTop).expand().left();
-                        top.add(button = new ImageButton(Icon.none, Styles.clearNoneTogglei)).size(uiSize).with(it -> {
+                        top.add(new ImageButton(Icon.none, Styles.clearNoneTogglei)).size(uiSize).with(it -> {
                             apply(it.getStyle(), style -> {
                                 style.checked = Styles.none;
                                 style.imageUp = Icon.upOpen;
                                 style.imageChecked = Icon.downOpen;
                             });
+                            isNotCollapsed = it::isChecked;
                             it.changed(() -> collapser.setCollapsed(!it.isChecked(), false));
                         }).get().fireClick();
                         top.button(Icon.cancel, Styles.clearNonei, this::destroy).size(uiSize);
@@ -90,7 +100,7 @@ public class Window extends Table {
                 }),
 
                 new GridTable(3).by(resize -> {
-                    resize.touchable(() -> button.isChecked() ? Touchable.childrenOnly : Touchable.disabled);
+                    resize.touchable(() -> resizable && isNotCollapsed.get() ? Touchable.childrenOnly : Touchable.disabled);
                     float pad = 5f;
                     Color padColor = Color.clear; // Color.cyan.cpy().a(0.2f);
 
@@ -108,9 +118,13 @@ public class Window extends Table {
                     resize.image().color(padColor).size(pad).with(it -> it.addListener(resizeListener(it, Align.bottomRight)));
                 })
         ).grow();
+        if (content != null) content.get(this.content);
+        build();
         resize();
         cell.getTable().invalidateHierarchy();
     }
+
+    protected void build() {}
 
     public void destroy() {
         let(parent, it -> it.removeChild(this));

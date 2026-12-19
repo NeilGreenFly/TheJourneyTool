@@ -1,4 +1,4 @@
-package tjTool.dialogs;
+package tjTool.ui.dialogs;
 
 import arc.Core;
 import mindustry.gen.Icon;

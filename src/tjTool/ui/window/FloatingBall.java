@@ -1,4 +1,4 @@
-package tjTool.widgets;
+package tjTool.ui.window;
 
 import arc.Core;
 import arc.func.Boolp;
@@ -16,12 +16,13 @@ import mindustry.Vars;
 import mindustry.gen.Icon;
 import mindustry.gen.Tex;
 import mindustry.ui.Styles;
-import tjTool.dialogs.TjDialog;
 import tjTool.event.DragListener;
+import tjTool.ui.dialogs.TjDialog;
+import tjTool.ui.widgets.FLabelDebugTable;
 
 import static tjTool.TheJourney.theJourney;
-import static tjTool.core.TjVars.iconSize;
-import static tjTool.core.TjVars.uiSize;
+import static tjTool.TjVars.iconSize;
+import static tjTool.TjVars.uiSize;
 import static tjTool.event.DragListener.checkPosition;
 
 public final class FloatingBall {
@@ -58,10 +59,12 @@ public final class FloatingBall {
             addButton(it, Icon.settings, TjDialog.settingsViewerDialog);
             addButton(it, Icon.edit, () -> {
                 if (window == null) window = Window.window("FLabel Debug", table ->
-                        table.add(new FLabelDebugTable()).minWidth(400).growX()).applyWith(w ->
-                        w.setPosition(root.getX(Align.right), root.getY(Align.top), Align.topLeft)).destroyed(() -> window = null);
+                        table.add(new FLabelDebugTable()).minWidth(400).growX())
+                        .applyWith(FloatingBall::setPosition)
+                        .destroyed(() -> window = null);
                 else window.destroy();
             }, () -> window != null);
+            addButton(it, Icon.pick, () -> setPosition(new PickWindow()), () -> false);
         }, true);
         root.add(new ImageButton(new TextureRegion(theJourney.iconTexture), Styles.clearNoneTogglei)).with(it -> {
             it.resizeImage(iconSize);
@@ -76,6 +79,10 @@ public final class FloatingBall {
 
     private static void addButton(Table table, Drawable icon, Runnable listener, Boolp isChecked) {
         table.button(icon, Styles.clearNoneTogglei, listener).with(b -> b.update(() -> b.setChecked(isChecked.get()))).row();
+    }
+
+    private static void setPosition(Window window) {
+        window.setPosition(root.getX(Align.right), root.getY(Align.top), Align.topLeft);
     }
 
     private static void runaway(Table table) {

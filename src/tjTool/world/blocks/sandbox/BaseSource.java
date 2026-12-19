@@ -18,7 +18,7 @@ import mindustry.world.blocks.payloads.UnitPayload;
 import mindustry.world.meta.BlockGroup;
 
 import static mindustry.Vars.*;
-import static tjTool.core.TjVars.halfSize;
+import static tjTool.TjVars.halfSize;
 
 public abstract class BaseSource extends SandboxBlock {
     protected static BuildPayload[] buildPayloadPool;

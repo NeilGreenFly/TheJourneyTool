@@ -1,4 +1,4 @@
-package tjTool.dialogs;
+package tjTool.ui.dialogs;
 
 public final class TjDialog {
 

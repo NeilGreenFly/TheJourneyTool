@@ -4,7 +4,6 @@ import arc.graphics.Color;
 
 import static arc.graphics.Color.*;
 
-@SuppressWarnings("unused")
 public final class TjColor {
 
     public static final Color kotlin = valueOf("#7F52FF");

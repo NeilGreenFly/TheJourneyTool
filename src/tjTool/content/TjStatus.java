@@ -5,7 +5,7 @@ import mindustry.entities.Effect;
 import mindustry.gen.Unit;
 import mindustry.type.StatusEffect;
 
-import static tjTool.core.TjEffect.*;
+import static tjTool.content.TjEffect.*;
 
 /** Stay tuned */
 @SuppressWarnings("unused")

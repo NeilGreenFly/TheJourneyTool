@@ -6,9 +6,9 @@ import arc.graphics.g2d.TextureRegion;
 import arc.math.Mathf;
 import mindustry.gen.Building;
 import mindustry.world.blocks.power.SolarGenerator;
-import tjTool.core.TjStat;
-import tjTool.widgets.TjBar;
+import tjTool.ui.TjBar;
 import tjTool.world.AutoTile;
+import tjTool.world.TjStat;
 import tjTool.world.graphics.TjDraw;
 
 import static arc.math.geom.Geometry.d8;

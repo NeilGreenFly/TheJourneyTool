@@ -4,7 +4,6 @@ import arc.graphics.g2d.Draw;
 import mindustry.gen.Building;
 import mindustry.world.draw.DrawBlock;
 
-@SuppressWarnings("unused")
 public class DrawZ extends DrawBlock {
     public float layer;
 

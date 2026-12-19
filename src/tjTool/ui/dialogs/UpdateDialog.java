@@ -1,4 +1,4 @@
-package tjTool.dialogs;
+package tjTool.ui.dialogs;
 
 import arc.flabel.FLabel;
 import arc.scene.ui.ImageButton;
@@ -10,7 +10,7 @@ import tjTool.core.TjBundle;
 import tjTool.world.Range;
 
 import static tjTool.TheJourney.theJourney;
-import static tjTool.core.TjVars.*;
+import static tjTool.TjVars.*;
 import static tjTool.world.LazyGetter.*;
 
 public final class UpdateDialog extends ClosableDialog {

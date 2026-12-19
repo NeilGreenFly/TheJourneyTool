@@ -1,9 +1,9 @@
 package tjTool;
 
 import tjTool.content.*;
-import tjTool.dialogs.TjSettingTable;
-import tjTool.widgets.FloatingBall;
-import tjTool.widgets.TjDrawable;
+import tjTool.ui.TjTexture;
+import tjTool.ui.TjSettingTable;
+import tjTool.ui.window.FloatingBall;
 import tjTool.world.graphics.MultiModel;
 
 public final class Register {
@@ -15,7 +15,7 @@ public final class Register {
     }
 
     public static void init() {
-        TjDrawable.load();
+        TjTexture.load();
         TjSettingTable.load();
         TjSettings.load();
         FloatingBall.load();

@@ -6,12 +6,12 @@ import mindustry.gen.Icon;
 import mindustry.gen.Tex;
 import mindustry.graphics.Drawf;
 import mindustry.world.blocks.defense.BaseShield;
-import tjTool.core.TjStat;
-import tjTool.widgets.TjBar;
+import tjTool.ui.TjBar;
+import tjTool.world.TjStat;
 import tjTool.world.graphics.TjDraw;
 
 import static mindustry.Vars.tilesize;
-import static tjTool.core.TjVars.iconSize;
+import static tjTool.TjVars.iconSize;
 import static tjTool.world.LazyGetter.validColor;
 
 public class ShieldSource extends BaseShield {

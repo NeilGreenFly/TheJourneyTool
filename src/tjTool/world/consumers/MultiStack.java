@@ -8,7 +8,6 @@ import mindustry.type.LiquidStack;
 import static mindustry.Vars.content;
 import static tjTool.world.Range.*;
 
-@SuppressWarnings("unused")
 public class MultiStack {
     public ItemStack[] items;
     public LiquidStack[] liquids;

@@ -1,4 +1,4 @@
-package tjTool.widgets;
+package tjTool.ui;
 
 import arc.scene.ui.layout.Table;
 import arc.util.Align;

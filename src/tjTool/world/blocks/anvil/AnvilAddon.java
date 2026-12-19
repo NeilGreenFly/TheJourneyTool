@@ -16,7 +16,7 @@ import tjTool.world.graphics.TjColor;
 
 import static arc.math.Angles.randLenVectors;
 import static mindustry.Vars.state;
-import static tjTool.widgets.TjDrawable.frame;
+import static tjTool.ui.TjTexture.frame;
 import static tjTool.world.graphics.TjDraw.beacon;
 
 public abstract class AnvilAddon extends TjBlock {

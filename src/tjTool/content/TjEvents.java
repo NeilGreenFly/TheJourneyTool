@@ -4,7 +4,7 @@ import arc.Events;
 import arc.graphics.g2d.Draw;
 import arc.struct.Seq;
 import mindustry.ui.Fonts;
-import tjTool.dialogs.TjSettingTable;
+import tjTool.ui.TjSettingTable;
 import tjTool.world.blocks.sandbox.*;
 import tjTool.world.graphics.TjDraw;
 
@@ -12,7 +12,7 @@ import static arc.Core.*;
 import static mindustry.Vars.*;
 import static mindustry.game.EventType.*;
 import static mindustry.game.EventType.Trigger.*;
-import static tjTool.dialogs.TjSettingTable.alwaysShowFPS;
+import static tjTool.ui.TjSettingTable.alwaysShowFPS;
 
 public final class TjEvents {
 
@@ -24,7 +24,7 @@ public final class TjEvents {
 
     public static void load() {
 
-        Events.on(ClientLoadEvent.class, event -> {
+        Events.on(ClientLoadEvent.class, ignore -> {
             if (TjSettingTable.autoShowLoad.getBool()) ui.load.show();
         });
 

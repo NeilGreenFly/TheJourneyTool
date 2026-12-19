@@ -1,4 +1,4 @@
-package tjTool.dialogs;
+package tjTool.ui.dialogs;
 
 import arc.Core;
 import arc.graphics.Color;
@@ -14,7 +14,7 @@ import mindustry.world.Block;
 import tjTool.world.Range;
 
 import static mindustry.Vars.*;
-import static tjTool.core.TjVars.uiSize;
+import static tjTool.TjVars.uiSize;
 import static tjTool.world.LazyGetter.let;
 
 public final class BlockListDialog extends ClosableDialog {
