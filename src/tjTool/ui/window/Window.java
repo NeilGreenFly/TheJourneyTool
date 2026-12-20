@@ -29,6 +29,7 @@ import tjTool.ui.widgets.GridTable;
 
 import static arc.Core.graphics;
 import static arc.Graphics.Cursor;
+import static mindustry.Vars.state;
 import static tjTool.TjVars.uiSize;
 import static tjTool.event.DragListener.checkPosition;
 import static tjTool.ui.window.FloatingBall.topGroup;
@@ -41,10 +42,13 @@ public class Window extends Table {
     public static final float minWidth = 200;
     public static final float minHeight = 100;
 
+    public static final Boolp destroyWhenIsNotGame = () -> !state.isGame();
+
     protected boolean resizable = true;
 
     protected Cell<?> cell;
     protected Boolp isNotCollapsed;
+    protected Table topRoot;
     protected Table topTable;
     protected Table content = new Table().margin(10).top().left();
 
@@ -81,10 +85,10 @@ public class Window extends Table {
                         }
                     };
                     table.table(Tex.whiteui, top -> {
-                        topTable = top;
+                        topRoot = top;
                         top.touchable = Touchable.enabled;
                         top.addListener(new DragListener(this, top));
-                        top.table(buildTop).expand().left();
+                        top.table(buildTop).with(it -> topTable = it).expand().left();
                         top.add(new ImageButton(Icon.none, Styles.clearNoneTogglei)).size(uiSize).with(it -> {
                             apply(it.getStyle(), style -> {
                                 style.checked = Styles.none;
@@ -136,9 +140,11 @@ public class Window extends Table {
         return this;
     }
 
-    public Window applyWith(Cons<Window> with) {
-        with.get(this);
-        return this;
+    @SuppressWarnings("unchecked")
+    public <T extends Window> T applyWith(Cons<T> with) {
+        T window = (T) this;
+        with.get(window);
+        return window;
     }
 
     @Override
@@ -167,7 +173,7 @@ public class Window extends Table {
         alignment = flip(alignment);
         float x = getX(alignment);
         float y = getY(alignment);
-        cell.size(Mathf.clamp(width, Math.max(minWidth, topTable.getMinWidth()), graphics.getWidth()),
+        cell.size(Mathf.clamp(width, Math.max(minWidth, topRoot.getMinWidth()), graphics.getWidth()),
                 Mathf.clamp(height, minHeight, graphics.getHeight())
         ).getTable().invalidateHierarchy();
         pack();

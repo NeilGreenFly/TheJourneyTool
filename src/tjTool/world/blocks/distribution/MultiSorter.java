@@ -82,6 +82,7 @@ public class MultiSorter extends TjBlock {
         if (plan.config instanceof byte[] bytes) Serialize.parseBytes(bytes, read -> {
             var item = content.item(read.s());
             if (!read.bool()) Draw.rect(invertRegion, plan.drawx(), plan.drawy());
+            if (item == null) return;
             Draw.color(item.color, Draw.getColorAlpha());
             Draw.rect(configRegion, plan.drawx(), plan.drawy());
             Draw.color();

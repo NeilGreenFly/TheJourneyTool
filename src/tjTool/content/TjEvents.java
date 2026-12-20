@@ -4,6 +4,7 @@ import arc.Events;
 import arc.graphics.g2d.Draw;
 import arc.struct.Seq;
 import mindustry.ui.Fonts;
+import tjTool.TjVars;
 import tjTool.ui.TjSettingTable;
 import tjTool.world.blocks.sandbox.*;
 import tjTool.world.graphics.TjDraw;
@@ -30,9 +31,7 @@ public final class TjEvents {
 
         Events.run(update, () -> {
             TjDraw.update();
-            SandboxBlock.input = control.input.block == null && !scene.hasMouse()
-                    ? world.buildWorld(input.mouseWorld(control.input.getMouseX(), control.input.getMouseY()))
-                    : null;
+            SandboxBlock.input = control.input.block == null && !scene.hasMouse() ? TjVars.inputBuild() : null;
         });
 
         Events.run(beforeGameUpdate, () -> updates.each(Runnable::run));

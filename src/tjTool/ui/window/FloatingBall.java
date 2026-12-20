@@ -57,9 +57,10 @@ public final class FloatingBall {
             it.defaults().size(uiSize);
             addButton(it, Icon.logic, TjDialog.blockListDialog);
             addButton(it, Icon.settings, TjDialog.settingsViewerDialog);
+            addButton(it, Icon.crafting, () -> { if (!Window.destroyWhenIsNotGame.get()) setPosition(new BarWindow()); }, () -> false);
             addButton(it, Icon.edit, () -> {
                 if (window == null) window = Window.window("FLabel Debug", table ->
-                        table.add(new FLabelDebugTable()).minWidth(400).growX())
+                                table.add(new FLabelDebugTable()).minWidth(400).growX())
                         .applyWith(FloatingBall::setPosition)
                         .destroyed(() -> window = null);
                 else window.destroy();

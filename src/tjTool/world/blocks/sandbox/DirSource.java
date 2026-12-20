@@ -2,7 +2,8 @@ package tjTool.world.blocks.sandbox;
 
 import arc.Core;
 import arc.Events;
-import arc.func.*;
+import arc.func.Boolf;
+import arc.func.Cons;
 import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.TextureRegion;
@@ -41,10 +42,11 @@ import mindustry.world.blocks.defense.turrets.*;
 import mindustry.world.consumers.*;
 import mindustry.world.draw.*;
 import mindustry.world.modules.*;
-import tjTool.world.TjStat;
 import tjTool.ui.DynamicTable;
 import tjTool.ui.widgets.GridTable;
+import tjTool.ui.window.BarWindow;
 import tjTool.ui.window.Window;
+import tjTool.world.TjStat;
 import tjTool.world.graphics.*;
 
 import static mindustry.Vars.*;
@@ -344,32 +346,44 @@ public class DirSource extends BaseSource {
             table.table(Tex.pane, root -> {
                 root.table(frame -> {
                     frame.table(Styles.black6, list -> {
+                        list.defaults().size(uiSize);
                         list.button(Icon.info, Styles.clearNonei, () -> {
                             ui.content.show(getTarget());
                             Events.fire(new EventType.BlockInfoEvent());
-                        }).tooltip("@info.title", true).size(uiSize).row();
+                        }).tooltip("@info.title", true).row();
                         list.button(Icon.wrench, Styles.clearNonei, () -> {
                             table.background(null).clear();
                             leftList(table, t -> t.button(Icon.undo, Styles.clearNonei, this::rebuildConfigFrag).tooltip("@back", true).size(uiSize));
                             table.table(Tex.pane, t -> layout.build(block, t, false));
                             table.pack();
-                        }).tooltip(getTarget(BaseTurret.class::isInstance) ? Core.bundle.format("table.change-turret", getTarget().size) : "...", true).size(uiSize).row();
+                        }).tooltip(getTarget(BaseTurret.class::isInstance) ? Core.bundle.format("table.change-turret", getTarget().size) : "...", true).row();
                         rebuildButton(list).row();
                     }).padRight(8).top();
                     frame.image(new TextureRegion(getTarget().uiIcon)).tooltip(getTarget().localizedName, true).size(100f).pad(10f);
-                    frame.table(Styles.black6, list -> list.button(Icon.tag, Styles.clearNonei, () -> {
-                        deselect();
-                        let(window, Window::destroy);
-                        window = Window.window(top -> {
-                            top.image(region).size(iconSize).pad(10);
-                            top.add(getTarget() + ": (" + targetBuild.tile.x + ", " + targetBuild.tile.y + ")").color(Color.gray);
-                        }, this::content).applyWith(it -> it
-                                .destroyed(() -> window = null)
-                                .update(() -> { if (!state.isGame() || dead || !checkBuild(targetBuild)) it.destroy(); })
-                                .visible(() -> !ui.paused.isShown()));
-                        window.pack();
-                        targetBuild.updateTableAlign(window);
-                    }).size(uiSize).row()).padLeft(8).top();
+                    frame.table(Styles.black6, list -> {
+                        list.defaults().size(uiSize);
+                        list.button(Icon.tag, Styles.clearNonei, () -> {
+                            deselect();
+                            let(window, Window::destroy);
+                            window = Window.window(top -> {
+                                top.image(region).size(iconSize).pad(10);
+                                top.add(getTarget().localizedName + ": (" + targetBuild.tile.x + ", " + targetBuild.tile.y + ")").color(Color.gray);
+                            }, this::content).applyWith(it -> it
+                                    .destroyed(() -> window = null)
+                                    .update(() -> destroyedBy(it))
+                                    .visible(() -> !ui.paused.isShown()));
+                            window.pack();
+                            targetBuild.updateTableAlign(window);
+                        }).row();
+                        list.button(Icon.crafting, Styles.clearNonei, () -> {
+                            deselect();
+                            new BarWindow().<BarWindow>applyWith(it -> {
+                                it.rebuild(targetBuild);
+                                it.pack();
+                                targetBuild.updateTableAlign(it);
+                            });
+                        }).row();
+                    }).padLeft(8).top();
                     frame.image().color(Pal.gray).width(4).pad(-9, 8, -9, 8).growY();
                     frame.table(this::content).grow().row();
                 }).left().row();
@@ -379,6 +393,10 @@ public class DirSource extends BaseSource {
                     targetBuild.displayBars(bars);
                 }).growX().row();
             }).touchable(Touchable.enabled);
+        }
+
+        private void destroyedBy(Window window) {
+            if (Window.destroyWhenIsNotGame.get() || dead || !checkBuild(targetBuild)) window.destroy();
         }
 
         @Override
