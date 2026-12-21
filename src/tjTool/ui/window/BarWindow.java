@@ -1,5 +1,6 @@
 package tjTool.ui.window;
 
+import arc.Core;
 import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Lines;
@@ -12,13 +13,12 @@ import arc.scene.ui.ImageButton;
 import arc.util.Align;
 import arc.util.Nullable;
 import arc.util.Time;
+import mindustry.Vars;
 import mindustry.gen.Building;
 import mindustry.gen.Icon;
 import mindustry.ui.Styles;
 import tjTool.world.graphics.TjDraw;
 
-import static arc.Core.input;
-import static mindustry.Vars.renderer;
 import static tjTool.TjVars.*;
 import static tjTool.world.LazyGetter.apply;
 
@@ -36,6 +36,7 @@ public class BarWindow extends Window {
             if (destroyWhenIsNotGame.get() || (building != null && building.dead()))
                 destroy();
         });
+        visible(() -> !Vars.ui.paused.isShown());
         hovered(() -> isHovering = true);
         exited(() -> isHovering = false);
     }
@@ -83,11 +84,11 @@ public class BarWindow extends Window {
     }
 
     public void guide(Building building) {
-        var pos = building != null ? input.mouseScreen(building.x, building.y) : input.mouse();
+        var pos = building != null ? Core.input.mouseScreen(building.x, building.y) : Core.input.mouse();
         Draw.color(TjDraw.rainbow);
         Lines.stroke(5);
         Lines.line(getX(Align.center), getY(Align.center), pos.x, pos.y);
-        if (building != null) Lines.square(pos.x, pos.y, building.block.size * halfSize * renderer.getDisplayScale());
+        if (building != null) Lines.square(pos.x, pos.y, building.block.size * halfSize * Vars.renderer.getDisplayScale());
         Draw.reset();
     }
 

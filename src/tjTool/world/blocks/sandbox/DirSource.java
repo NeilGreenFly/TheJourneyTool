@@ -43,6 +43,7 @@ import mindustry.world.consumers.*;
 import mindustry.world.draw.*;
 import mindustry.world.modules.*;
 import tjTool.ui.DynamicTable;
+import tjTool.ui.TjSettingTable;
 import tjTool.ui.widgets.GridTable;
 import tjTool.ui.window.BarWindow;
 import tjTool.ui.window.Window;
@@ -360,7 +361,7 @@ public class DirSource extends BaseSource {
                         rebuildButton(list).row();
                     }).padRight(8).top();
                     frame.image(new TextureRegion(getTarget().uiIcon)).tooltip(getTarget().localizedName, true).size(100f).pad(10f);
-                    frame.table(Styles.black6, list -> {
+                    if (TjSettingTable.floatingBall.getBool()) frame.table(Styles.black6, list -> {
                         list.defaults().size(uiSize);
                         list.button(Icon.tag, Styles.clearNonei, () -> {
                             deselect();

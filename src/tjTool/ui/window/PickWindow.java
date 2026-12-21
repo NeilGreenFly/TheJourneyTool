@@ -7,72 +7,89 @@ import arc.func.Floatc;
 import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Fill;
-import arc.graphics.g2d.Lines;
-import arc.graphics.g2d.TextureRegion;
 import arc.input.KeyCode;
 import arc.math.Mathf;
 import arc.math.geom.Geometry;
 import arc.scene.Element;
 import arc.scene.event.InputEvent;
 import arc.scene.event.InputListener;
+import arc.scene.event.Touchable;
 import arc.scene.ui.Slider;
 import arc.scene.ui.TextField;
 import arc.scene.ui.layout.Table;
+import arc.util.Align;
 import arc.util.Tmp;
 import mindustry.gen.Icon;
 import mindustry.ui.Styles;
 import tjTool.ui.TjStyles;
 import tjTool.ui.TjTexture;
+import tjTool.ui.widgets.DrawerElement;
 
 import static tjTool.TjVars.uiSize;
 import static tjTool.world.LazyGetter.apply;
 
 public class PickWindow extends Window {
-    protected Color c;
+    protected static float step = 256;
+    protected static float[] hsvTmp = new float[3];
+
+    protected Color c = Color.white.cpy();
+    protected Slider hSlider;
     protected Slider sSlider;
     protected Slider vSlider;
     protected TextField field;
     protected float h;
-    protected float s;
-    protected float v;
+    protected float s = 1;
+    protected float v = 1;
 
     public PickWindow() {
         super("Color Picker", null);
         resizable = false;
-        c = Color.white.cpy();
-        s = 1;
-        v = 1;
         colorChanged();
+    }
+
+    public static void gradient(float x, float y, float w, float h, float c1, float c2, int rot) {
+        gradient(
+                x - w / 2, y + h / 2,
+                x - w / 2, y - h / 2,
+                x + w / 2, y - h / 2,
+                x + w / 2, y + h / 2,
+                c1, c2, rot);
+    }
+
+    public static void gradient(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, float c1, float c2, int rot) {
+        Fill.quad(
+                x1, y1, Geometry.d8edge(rot).x == 1 ? c1 : c2,
+                x2, y2, Geometry.d8edge(rot).y == 1 ? c1 : c2,
+                x3, y3, Geometry.d8edge(rot).x == -1 ? c1 : c2,
+                x4, y4, Geometry.d8edge(rot).y == -1 ? c1 : c2);
     }
 
     @Override
     protected void build() {
         float size = 40;
-        // TODO 我突然意识到我并不需要这个纹理...然而 Lines 封装的绘制线段也糟糕透顶... cap 为 false 居然会使用 getPackedColor() 哦我的天这到底是谁设计的
-        var gradientRegion = new TextureRegion(TjTexture.gradientTexture(128));
         content.defaults().pad(5);
         content.table(TjTexture.pxFrame, table -> table.add(new Element() {
             @Override
             public void draw() {
                 super.draw();
-                float r = 2;
-                float stroke = r * 2;
-                Draw.color(Color.white);
-                Fill.crect(x, y, width, height);
-                Draw.color(Tmp.c4.a(1).fromHsv(h, 1, 1));
-                Draw.rect(gradientRegion, x + width / 2, y + height / 2, width, height, 180);
-                Draw.color(Color.black);
-                Draw.rect(gradientRegion, x + width / 2, y + height / 2, height, width, 90);
+                float stroke = 4;
+                var color = Tmp.c1.a(1);
 
-                Lines.stroke(stroke);
-                Lines.line(x + r, y + height * v, Tmp.c1.a(1).fromHsv(h, 0, v).inv(),
-                        x - r + width, y + height * v, Tmp.c2.a(1).fromHsv(h, 1, v).inv());
-                Lines.line(x + width * s, y + r, Color.white,
-                        x + width * s, y - r + height, Tmp.c1.a(1).fromHsv(h, s, 1).inv());
+                gradient(getX(Align.center), getY(Align.center), width, height,
+                        color.fromHsv(h, 1, 1).toFloatBits(), Color.whiteFloatBits, 2);
+                gradient(getX(Align.center), getY(Align.center), width, height,
+                        Color.blackFloatBits, Color.clearFloatBits, 1);
 
-                Draw.color(Tmp.c4.a(1).fromHsv(h, s, v).inv());
+                gradient(getX(Align.center), y + height * v, width, stroke,
+                        color.fromHsv(h, 0, v).inv().toFloatBits(),
+                        color.fromHsv(h, 1, v).inv().toFloatBits(), 0);
+                gradient(x + width * s, getY(Align.center), stroke, height,
+                        Color.whiteFloatBits,
+                        color.fromHsv(h, s, 1).inv().toFloatBits(), 1);
+
+                Draw.color(color.fromHsv(h, s, v).inv());
                 Fill.circle(x + width * s, y + height * v, stroke * 3);
-                Draw.color(Tmp.c4.a(1).inv());
+                Draw.color(color.inv());
                 Fill.circle(x + width * s, y + height * v, stroke * 2);
 
                 Draw.reset();
@@ -104,59 +121,54 @@ public class PickWindow extends Window {
             public void exit(InputEvent event, float x, float y, int pointer, Element toActor) {
                 if (pointer == -1) Core.graphics.restoreCursor();
             }
-        })).minSize(200).grow()).growX();
+        })).minSize(200).grow()).grow();
         content.stack(
-                new Table(table -> table.add(new Element() {
-                    @Override
-                    public void draw() {
-                        super.draw();
-                        Draw.color(Tmp.c1.fromHsv(h, s, 1).a(1));
-                        Fill.crect(x, y, width, height);
-                        Draw.color(Color.black);
-                        Draw.rect(gradientRegion, x + width / 2, y + height / 2, height, width, 90);
-                        Draw.color();
-                    }
-                }).grow().pad(6)),
-                vSlider = apply(new Slider(0, 1, 1 / 128f, true, TjStyles.pickerSliderV), colorChanged(f -> v = f))
+                new Table(table -> table.add(DrawerElement.by(it ->
+                        gradient(it.getX(Align.center), it.getY(Align.center), it.getWidth(), it.getHeight(),
+                                Tmp.c1.a(1).fromHsv(h, s, 1).toFloatBits(),
+                                Color.blackFloatBits, 3))).grow().pad(6)),
+                vSlider = apply(new Slider(0, 1, 1 / step, true, TjStyles.pickerSliderV), colorChanged(f -> v = f))
         ).width(size).growY().row();
         content.defaults().height(size).growX();
         content.stack(
-                new Table(table -> table.add(new Element() {
-                    @Override
-                    public void draw() {
-                        super.draw();
-                        Draw.color(Tmp.c1.fromHsv(h, 1, v).a(1));
-                        Fill.crect(x, y, width, height);
-                        Draw.color(Tmp.c1.fromHsv(h, 0, v).a(1));
-                        Draw.rect(gradientRegion, x + width / 2, y + height / 2, width, height);
-                        Draw.color();
-                    }
-                }).grow().pad(6)),
-                sSlider = apply(new Slider(0, 1, 1 / 128f, false, TjStyles.pickerSliderH), colorChanged(f -> s = f))
+                new Table(table -> table.add(DrawerElement.by(it ->
+                        gradient(it.getX(Align.center), it.getY(Align.center), it.getWidth(), it.getHeight(),
+                                Tmp.c1.a(1).fromHsv(h, 1, v).toFloatBits(),
+                                Tmp.c1.a(1).fromHsv(h, 0, v).toFloatBits(), 2))).grow().pad(6)),
+                sSlider = apply(new Slider(0, 1, 1 / step, false, TjStyles.pickerSliderH), colorChanged(f -> s = f))
         ).row();
         content.stack(
                 new Table(table -> table.image(TjTexture.hueDrawable).grow().pad(6)),
-                apply(new Slider(0, 360, 1, false, TjStyles.pickerSliderH), colorChanged(f -> h = f))
+                hSlider = apply(new Slider(0, 360, 1, false, TjStyles.pickerSliderH), colorChanged(f -> h = f))
         ).row();
         content.table(table -> {
-            float[] hsv = new float[3];
-            table.add("#");
+            table.stack(
+                    new Table(t -> t.bottom().right().table(TjTexture.pxFrame, frame -> frame.image().with(it -> it.update(() -> it.color.set(c).inv())).grow()).size(40, uiSize)),
+                    new Table(t -> t.top().left().table(TjTexture.pxFrame, frame -> frame.image().with(it -> it.update(() -> it.color.set(c))).grow()).size(40, uiSize))
+            ).touchable(Touchable.enabled).with(it -> it.clicked(() -> {
+                c.inv().toHsv(hsvTmp);
+                h = hsvTmp[0];
+                s = hsvTmp[1];
+                v = hsvTmp[2];
+                colorChanged();
+            })).size(40 * 1.5f, 40 * 1.6f).padRight(10);
+            table.image(Icon.grid);
             field = table.field("", fmt -> {
                 if (fmt.length() < 6) return;
                 try {
-                    Color.valueOf(Tmp.c1, fmt).toHsv(hsv);
+                    Color.valueOf(Tmp.c1, fmt).toHsv(hsvTmp);
                 } catch (Exception e) {
                     return;
                 }
-                h = hsv[0];
-                s = hsv[1];
-                v = hsv[2];
+                h = hsvTmp[0];
+                s = hsvTmp[1];
+                v = hsvTmp[2];
                 colorChanged();
                 field.setCursorPosition(fmt.length());
-            }).get();
+            }).width(150).get();
             field.setMaxLength(8);
             table.button(Icon.copy, Styles.clearNonei, () -> Core.app.setClipboardText(c.toString())).size(uiSize);
-        }).colspan(2);
+        }).height(-1).colspan(2);
     }
 
     private Cons<Slider> colorChanged(Floatc pre) {
@@ -171,6 +183,7 @@ public class PickWindow extends Window {
         s = Mathf.clamp(s);
         v = Mathf.clamp(v);
         c.fromHsv(h, s, v).a(1);
+        hSlider.setValue(h);
         sSlider.setValue(s);
         vSlider.setValue(v);
         field.setText(c.toString());
