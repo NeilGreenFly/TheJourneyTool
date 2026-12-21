@@ -24,6 +24,7 @@ import static tjTool.TheJourney.theJourney;
 import static tjTool.TjVars.iconSize;
 import static tjTool.TjVars.uiSize;
 import static tjTool.event.DragListener.checkPosition;
+import static tjTool.world.LazyGetter.apply;
 
 public final class FloatingBall {
     public static TopGroup topGroup = new TopGroup();
@@ -59,10 +60,9 @@ public final class FloatingBall {
             addButton(it, Icon.settings, TjDialog.settingsViewerDialog);
             addButton(it, Icon.crafting, () -> { if (!Window.destroyWhenIsNotGame.get()) setPosition(new BarWindow()); }, () -> false);
             addButton(it, Icon.edit, () -> {
-                if (window == null) window = Window.window("FLabel Debug", table ->
-                                table.add(new FLabelDebugTable()).minWidth(400).growX())
-                        .applyWith(FloatingBall::setPosition)
-                        .destroyed(() -> window = null);
+                if (window == null) window = apply(Window.window("FLabel Debug", table ->
+                        table.add(new FLabelDebugTable()).minWidth(400).growX()),
+                        (FloatingBall::setPosition)).destroyed(() -> window = null);
                 else window.destroy();
             }, () -> window != null);
             addButton(it, Icon.pick, () -> setPosition(new PickWindow()), () -> false);

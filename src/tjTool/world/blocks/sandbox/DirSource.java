@@ -365,22 +365,20 @@ public class DirSource extends BaseSource {
                         list.button(Icon.tag, Styles.clearNonei, () -> {
                             deselect();
                             let(window, Window::destroy);
-                            window = Window.window(top -> {
+                            window = apply(Window.window(top -> {
                                 top.image(region).size(iconSize).pad(10);
                                 top.add(getTarget().localizedName + ": (" + targetBuild.tile.x + ", " + targetBuild.tile.y + ")").color(Color.gray);
-                            }, this::content).applyWith(it -> it
+                            }, this::content), it -> it
                                     .destroyed(() -> window = null)
                                     .update(() -> destroyedBy(it))
                                     .visible(() -> !ui.paused.isShown()));
-                            window.pack();
-                            targetBuild.updateTableAlign(window);
+                            window.updateTableAlign(targetBuild);
                         }).row();
                         list.button(Icon.crafting, Styles.clearNonei, () -> {
                             deselect();
-                            new BarWindow().<BarWindow>applyWith(it -> {
+                            apply(new BarWindow(), it -> {
                                 it.rebuild(targetBuild);
-                                it.pack();
-                                targetBuild.updateTableAlign(it);
+                                it.updateTableAlign(targetBuild);
                             });
                         }).row();
                     }).padLeft(8).top();

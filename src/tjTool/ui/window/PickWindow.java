@@ -7,6 +7,7 @@ import arc.func.Floatc;
 import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Fill;
+import arc.graphics.g2d.Lines;
 import arc.graphics.g2d.TextureRegion;
 import arc.input.KeyCode;
 import arc.math.Mathf;
@@ -23,7 +24,6 @@ import mindustry.ui.Styles;
 import tjTool.ui.TjStyles;
 import tjTool.ui.TjTexture;
 
-import static arc.Core.graphics;
 import static tjTool.TjVars.uiSize;
 import static tjTool.world.LazyGetter.apply;
 
@@ -48,38 +48,34 @@ public class PickWindow extends Window {
     @Override
     protected void build() {
         float size = 40;
+        // TODO 我突然意识到我并不需要这个纹理...然而 Lines 封装的绘制线段也糟糕透顶... cap 为 false 居然会使用 getPackedColor() 哦我的天这到底是谁设计的
         var gradientRegion = new TextureRegion(TjTexture.gradientTexture(128));
         content.defaults().pad(5);
         content.table(TjTexture.pxFrame, table -> table.add(new Element() {
             @Override
             public void draw() {
                 super.draw();
-                var color = Tmp.c1.a(1);
                 float r = 2;
                 float stroke = r * 2;
                 Draw.color(Color.white);
                 Fill.crect(x, y, width, height);
-                Draw.color(color.fromHsv(h, 1, 1));
+                Draw.color(Tmp.c4.a(1).fromHsv(h, 1, 1));
                 Draw.rect(gradientRegion, x + width / 2, y + height / 2, width, height, 180);
                 Draw.color(Color.black);
                 Draw.rect(gradientRegion, x + width / 2, y + height / 2, height, width, 90);
 
-                Draw.color(color.fromHsv(h, 1, v).inv());
-                Fill.crect(x, y + height * v - r, width, stroke);
-                Draw.color(color.fromHsv(h, 0, v).inv());
-                Draw.rect(gradientRegion, x + width / 2, y + height * v, width, stroke);
+                Lines.stroke(stroke);
+                Lines.line(x + r, y + height * v, Tmp.c1.a(1).fromHsv(h, 0, v).inv(),
+                        x - r + width, y + height * v, Tmp.c2.a(1).fromHsv(h, 1, v).inv());
+                Lines.line(x + width * s, y + r, Color.white,
+                        x + width * s, y - r + height, Tmp.c1.a(1).fromHsv(h, s, 1).inv());
 
-                Draw.color(color.fromHsv(h, s, 1).inv());
-                Fill.crect(x + width * s - r, y, stroke, height);
-                Draw.color(Color.white);
-                Draw.rect(gradientRegion, x + width * s, y + height / 2, height, stroke, 90);
-
-                Draw.color(color.fromHsv(h, s, v).inv());
+                Draw.color(Tmp.c4.a(1).fromHsv(h, s, v).inv());
                 Fill.circle(x + width * s, y + height * v, stroke * 3);
-                Draw.color(color.inv());
+                Draw.color(Tmp.c4.a(1).inv());
                 Fill.circle(x + width * s, y + height * v, stroke * 2);
 
-                Draw.color();
+                Draw.reset();
             }
         }).with(it -> it.addListener(new InputListener() {
             private void change(float x, float y) {
@@ -101,12 +97,12 @@ public class PickWindow extends Window {
 
             @Override
             public void enter(InputEvent event, float x, float y, int pointer, Element fromActor) {
-                graphics.cursor(SystemCursor.hand);
+                Core.graphics.cursor(SystemCursor.hand);
             }
 
             @Override
             public void exit(InputEvent event, float x, float y, int pointer, Element toActor) {
-                if (pointer == -1) graphics.restoreCursor();
+                if (pointer == -1) Core.graphics.restoreCursor();
             }
         })).minSize(200).grow()).growX();
         content.stack(

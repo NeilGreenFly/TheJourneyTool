@@ -20,6 +20,7 @@ import arc.scene.ui.layout.Table;
 import arc.util.Align;
 import arc.util.Nullable;
 import mindustry.Vars;
+import mindustry.gen.Building;
 import mindustry.gen.Icon;
 import mindustry.gen.Iconc;
 import mindustry.gen.Tex;
@@ -140,11 +141,9 @@ public class Window extends Table {
         return this;
     }
 
-    @SuppressWarnings("unchecked")
-    public <T extends Window> T applyWith(Cons<T> with) {
-        T window = (T) this;
-        with.get(window);
-        return window;
+    public void updateTableAlign(Building building) {
+        pack();
+        building.updateTableAlign(this);
     }
 
     @Override
